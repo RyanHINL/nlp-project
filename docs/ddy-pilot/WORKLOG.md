@@ -11,3 +11,12 @@ B 已完成 90 道 BM25 开发题（30/90）。这批结果可作为冻结 Mac �
 开始实现本地 E5 Dense baseline。A 输出固定 90 个开发 UID、每题最多十条、符合 retrieval-v1 的 JSONL，以及模型版本、运行命令和输入输出 SHA-256。CPU 验证完成后在此补上分支和文件入口。
 
 Dense 实现已推送到 [retrieval-dense](https://github.com/RyanHINL/nlp-project/tree/retrieval-dense)（`15847d7`）。这是代码交接，90 题检索文件仍在准备。B 可先做 8 道错题的人工复核。Dense JSONL 与凭证生成后再进入 QA/judge。
+
+## 2026-12-01 · 下次开机前，B 先交付
+
+- 在评测分支提交 8 道 4090 错题的人工复核，优先 Finance 的更新题和人物题。每题提供可查证的消息 ID、引文和主要错误原因，另记争议判分。汇总 2–3 个足以支持或否定候选检索改动的案例。
+- 为一次开机预备两种运行模式。开发模式用相同配置完成 BM25 与 Dense 的 12 题抽查及 90 题配对。若最终在 4090 上对比，BM25、Dense 和改进方法都用同一套 4090 模型服务、提示词和解析规则，已有 Mac 开发结果用于参考。
+- 准备正式评测入口。现有已核对的 runner 命令只覆盖 sample、pilot 和 development。请为固定的 337 个 evaluation UID 增加显式入口，先以模拟记录离线验证：完整 UID 检查、逐题断点续跑、分类型汇总，以及参考答案只在 judge 阶段连接。真实保留集等设置冻结后再开始。
+- 把可复用的运行命令、评测配置、离线验证结果及待确认项提交到 B 的分支。A 将提供 Dense 的 90 行 retrieval-v1 JSONL、输入输出哈希和运行凭证。建议开机窗口期间双方在线，使用开发集结果决定是否冻结方法并继续正式测试。
+
+A 已准备好 [下次 4090 运行脚本和计划](https://github.com/RyanHINL/nlp-project/blob/retrieval-dense/retrieval/DENSE.md)。在 B 的准备和 A 的检索改进验证完成之前，单次开机覆盖全部正式实验仍是计划。
