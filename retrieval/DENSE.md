@@ -25,7 +25,7 @@ The first run encodes the two 30,000-message histories. Later runs reuse cache e
 
 Prepare before boot. Verify or upload the three small E5 assets from the pinned model revision: `model.safetensors`, `config.json`, and `tokenizer.json`. The CUDA runner uses the official FP32 safetensors and verifies its SHA-256 and both Git blob IDs. Copy the tracked Dense code and prepare access to the 14 verified dataset files.
 
-Use the existing point-cloud pilot Python environment if the previous instance is restored. Its CUDA PyTorch (2.6.0+cu124) and Transformers (4.51.3) already served the 7B pilot. The Dense job reuses them and verifies the actual E5 encoder on this host. If the port or IP changes after restore, use the new platform SSH mapping and verify the host key.
+Use the existing DDY pilot Python environment if the previous instance is restored. Its CUDA PyTorch (2.6.0+cu124) and Transformers (4.51.3) already served the 7B pilot. The Dense job reuses them and verifies the actual E5 encoder on this host. If the port or IP changes after restore, use the new platform SSH mapping and verify the host key.
 
 On the restored Linux instance, run from the repository root with the prepared CUDA environment:
 
