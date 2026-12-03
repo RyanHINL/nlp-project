@@ -20,3 +20,7 @@ Dense 实现已推送到 [retrieval-dense](https://github.com/RyanHINL/nlp-proje
 - 把可复用的运行命令、评测配置、离线验证结果及待确认项提交到 B 的分支。A 将提供 Dense 的 90 行 retrieval-v1 JSONL、输入输出哈希和运行凭证。建议开机窗口期间双方在线，使用开发集结果决定是否冻结方法并继续正式测试。
 
 A 已准备好 [下次 4090 运行脚本和计划](https://github.com/RyanHINL/nlp-project/blob/retrieval-dense/retrieval/DENSE.md)。在 B 的准备和 A 的检索改进验证完成之前，单次开机覆盖全部正式实验仍是计划。
+
+## 2026-12-03 · Dense 开发集已交付给 B
+
+[90 题 Dense 检索文件及运行凭证](https://github.com/RyanHINL/nlp-project/tree/retrieval-dense/artifacts/dense-development) 已发布。检查通过：90 个开发 UID、每题十条、SHA-256 匹配，方法为 `dense_e5_small_v2_cuda_fp32`。请用已冻结的 Mac BM25 评测环境先评测固定 12 题，再扩到 90 题做配对比较。评测还未运行，人工复核和正式测试入口的任务仍见上文。
