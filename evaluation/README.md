@@ -2,7 +2,7 @@
 
 Contributor B consumes one retrieval-v1 JSONL per method. Run commands from the team repository root. The fixed development manifest contains 90 questions. The question split shares conversation history within a domain. All scopes below select development UIDs only.
 
-The BM25 development handoff records the per-domain and per-type scores, actual model usage, evidence review and artifact checksums. The Dense handoff specifies the input receipt and paired comparison. [BM25 development results](bm25_development.md) · [Dense handoff](dense_handoff.md)
+The development reports give the local judge scores, model usage, evidence review and artifact checksums. The paired analysis matches each Dense answer to the BM25 answer for the same question. [BM25 development results](bm25_development.md) · [Dense development results and paired analysis](dense_development.md) · [Dense input receipt and reproduction commands](dense_handoff.md)
 
 ## Inputs and CPU checks
 

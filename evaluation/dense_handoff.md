@@ -8,7 +8,22 @@ Compare official answers for the same 90 development UIDs (Finance 44, Technolog
 - The retrieval commit, producing command, embedding and tokenizer revisions, index and query settings, and SHA256 of the source-data manifest.
 - The input uses the committed development manifest and the shared top‑10 limit. Contributor B uses the frozen [BM25 deployment](pilot/README.md#inputs-and-deployment).
 
-At the 27 November 2026 handoff check, the published setup base was `523e2bd` and PR #1's `qa-eval` branch was `5da16df`. The BM25 development artifact was available locally. Use A's supplied Dense artifact and producing revision when they are handed over.
+Contributor A published the 90-row 4090 retrieval output on 3 December, at commit `aa326d6c9083a90e835c2baa948757fbc4384b6b` (producer `2e283d0`). The method is `dense_e5_small_v2_cuda_fp32`. The JSONL SHA256 is `1de5ac353b9be71082e3983870fb3ea3ead15aeade48e92889461912bd4a326e` and the receipt SHA256 is `44565fbf20fc1e53cb1fc9a3fe4761706dad216fc9e8d44ada77f9fc0663e06a`. [Published Dense input and receipt](https://github.com/RyanHINL/nlp-project/tree/aa326d6c9083a90e835c2baa948757fbc4384b6b/artifacts/dense-development)
+
+To obtain these two original files in a fresh `qa-eval` checkout, fetch the published branch and extract its Git objects. An existing input directory can be reused once both digests match.
+
+```bash
+git fetch origin retrieval-dense
+RELEASE=aa326d6c9083a90e835c2baa948757fbc4384b6b
+INBOX=runs/dense-input-aa326d6
+mkdir -p runs
+# For a fresh receipt directory. An existing directory is left untouched.
+if mkdir "$INBOX"; then
+  git archive "$RELEASE:artifacts/dense-development" dense_development_cuda.jsonl dense_development_cuda.receipt.json | tar -x -C "$INBOX"
+fi
+DENSE_INPUT="$INBOX/dense_development_cuda.jsonl"
+shasum -a 256 "$DENSE_INPUT" "$INBOX/dense_development_cuda.receipt.json"
+```
 
 ## Validate the new input
 

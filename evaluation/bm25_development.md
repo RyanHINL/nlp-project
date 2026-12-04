@@ -121,4 +121,4 @@ HF_HUB_OFFLINE=1 cache/vllm-metal-0.34.0/bin/python -m evaluation.preflight \
 
 The outputs above already exist on the original Mac. For another offline recount, point `evaluation.report` at the original inputs and a new output directory. Resume only a genuinely interrupted generation stage using the same output path and `--resume` in place of `--reuse`. Preserve technical failures and the earlier responses. Preparation and evaluation tests were run separately on CPU.
 
-Contributor A's Dense artifact is pending delivery. Use the same 90 development UIDs and freeze, a distinct input digest and method ID, and independent Dense QA and judge artifacts. Compare both methods by UID after both conditions pass the completeness checks. [Dense input receipt, run commands and paired comparison](dense_handoff.md)
+Contributor A delivered the Dense retrieval input on 3 December. Both methods cover the same 90 development UIDs. Use the original frozen QA/judge deployment and the distinct Dense input and results for the paired comparison. [Dense input receipt, run commands and paired comparison](dense_handoff.md)
