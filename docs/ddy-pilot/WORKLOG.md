@@ -24,3 +24,7 @@ A 已准备好 [下次 4090 运行脚本和计划](https://github.com/RyanHINL/n
 ## 2026-12-03 · Dense 开发集已交付给 B
 
 [90 题 Dense 检索文件及运行凭证](https://github.com/RyanHINL/nlp-project/tree/retrieval-dense/artifacts/dense-development) 已发布。检查通过：90 个开发 UID、每题十条、SHA-256 匹配，方法为 `dense_e5_small_v2_cuda_fp32`。请用已冻结的 Mac BM25 评测环境先评测固定 12 题，再扩到 90 题做配对比较。评测还未运行，人工复核和正式测试入口的任务仍见上文。
+
+## 2026-12-04 · 频道重排可行性
+
+已核对 [三道代表题和频道线索覆盖](CHANNEL-AUDIT.md)。开发集直接点名频道仅 4/90，加入完整阶段名到唯一频道的映射可覆盖 34/90。建议讨论以 BM25 为基础的唯一频道软加权。方案仍待双方确认。
