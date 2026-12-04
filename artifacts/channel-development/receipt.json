@@ -1,0 +1,44 @@
+{
+  "method": "channel_bm25",
+  "command": "python -m retrieval.channel_bm25 --output-dir artifacts/channel-development",
+  "python": "3.11.5",
+  "packages": {
+    "numpy": "1.26.4",
+    "rank-bm25": "0.2.2"
+  },
+  "settings": {
+    "top_k": 10,
+    "triggered_pool": 50,
+    "channel_rank_boost": 10
+  },
+  "files_sha256": {
+    "artifacts/channel-development/channel_bm25_development.jsonl": "8c69d9ace4ff5787e5ede0bed4b3684de0b1cc49183efcd6a12e706ad48e419a",
+    "artifacts/channel-development/channel_traces.jsonl": "0a096e93ba0fb98142c112dcb091e9cd8352b9a6652598f04487308e0884b2fd",
+    "configs/manifest.json": "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1d72",
+    "configs/data_sources.json": "c9a38a9e4fe3d5b49aeedbde4fbed75c86e1f571b19bfe4be7da1f9bbd2578c4"
+  },
+  "local_official_bm25_input_sha256": "e4eafa032b3f35d6ca330ce2f6ade4dc227ce88704cdf577da293e021f457458",
+  "development": {
+    "Finance": {
+      "development": 44,
+      "explicit": 0,
+      "phase": 18,
+      "changed_order": 4,
+      "changed_membership": 4,
+      "unchanged": 40,
+      "abstention_triggered": 3
+    },
+    "Technology": {
+      "development": 46,
+      "explicit": 4,
+      "phase": 12,
+      "changed_order": 7,
+      "changed_membership": 5,
+      "unchanged": 39,
+      "abstention_triggered": 2
+    }
+  },
+  "held_out_runs": 0,
+  "qa_status": "not_run",
+  "producer_commit": "0ce92f097a1f39947b283e8bbdfc99035f085858"
+}
