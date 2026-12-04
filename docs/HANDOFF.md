@@ -1,5 +1,11 @@
 # Project 12 团队交接
 
+## 2026-12-04 · 频道加权 BM25 已完成问答与评测
+
+A 在 `0ce92f0` 实现频道加权，在 `c059610` 交付 90 题的检索结果。B 已用冻结的 Mac 配置完成同批 90 题的独立问答和判分。按官方规则汇总，原 BM25 为 **30/90**，频道加权为 **31/90**，E5 Dense 为 **26/90**。34 道触发题中有 11 道实际改变前十条，在这 11 道上从 **4/11 到 5/11**。79 道相同输入的独立对照中，原始回答与判分全部相同；5 道触发的拒答题两组均判对。[频道加权结果与复现命令](../evaluation/channel_bm25_development.md) · [A 的检索凭证](https://github.com/RyanHINL/nlp-project/tree/c0596100bfba43941049f9ff98770d07c9738873/artifacts/channel-development)
+
+**报告前请一起核对两题。** 唯一增分的 `Finance/term_ambiguity/term_ambiguity_29` 得到了正确日期，但升至第 1 条的 `Finance/Msg_24223` 将交付指派给 IT，明确点名 Finance Ops 的 `Finance/Msg_18798` 仍在两组前十之外。两组均判对的 `Technology/user_implicit/user_implicit_4` 新回答加入了其他成员的上线和回滚安排。请按原文分别记录对日期和发言归属的人工意见。双方可以据此写完方法与结果，并决定正式评测采用哪些已冻结的方法。337 道保留题仍未运行。[逐题证据与待人审说明](../evaluation/channel_cases.md)
+
 ## 2026-12-04 · BM25 和 Dense 开发集结果已齐
 
 A 的 Dense 检索交付在 `retrieval-dense` 的 `aa326d6`。B 已在 `qa-eval` 的 `f7b7237` 提交配对结果。两种方法使用同一批 90 道开发题、每题原排序前 10 条消息，以及同一套 Mac 上的 Qwen2.5-7B-Instruct BF16 问答和评判配置。两边均有 90 份回答和 90 份判分。复核和写报告现在就能开始，无需开点动实例。[A 的检索文件和运行凭证](https://github.com/RyanHINL/nlp-project/tree/aa326d6c9083a90e835c2baa948757fbc4384b6b/artifacts/dense-development) · [B 的评测命令和冻结配置](../evaluation/dense_handoff.md)

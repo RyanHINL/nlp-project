@@ -6,7 +6,7 @@ A two-person course project using GroupMemBench. Current scope: Finance and Tech
 - Official source pinned at `461f00c3e8a1a4a3a2ed5814b729014502c4702f`.
 - 60,000 messages and 427 questions audited; fixed domain/type-stratified split: 90 development / 337 evaluation.
 - All 90 development questions completed BM25 top-10 retrieval in the initial preparation. Two real retrieval records are included in examples/; they contain no QA results.
-- The 90 development questions have BM25 and E5 Dense rankings. Both methods use the same frozen local QA and judge deployment. The paired analysis records which questions each method answered correctly under the official scoring rule. [BM25 baseline](evaluation/bm25_development.md) · [Dense results and paired analysis](evaluation/dense_development.md) · [Evaluation commands](evaluation/README.md)
+- The frozen Mac judge scored original BM25 **30/90**, E5 Dense **26/90**, and channel-weighted BM25 **31/90** on the same development questions under the official scoring rule. Channel weighting changed 11 top-ten lists and gained one verdict. All 337 held-out questions remain unrun. [BM25 baseline](evaluation/bm25_development.md) · [Dense results](evaluation/dense_development.md) · [Channel results and paired cases](evaluation/channel_bm25_development.md) · [Evaluation commands](evaluation/README.md)
 
 ## Layout and ownership
 ```text
