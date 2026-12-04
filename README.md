@@ -34,7 +34,7 @@ python -m retrieval.bm25_retrieve --manifest configs/manifest.json --output runs
 The downloader needs `curl` and verifies the pinned SHA256 of every file. If you already have the official checkout, use `python -m scripts.fetch_data --source-dir /absolute/path/to/GroupMemBench`. Datasets live in ignored data/; they are not checked into this repository.
 
 ## Collaboration
-Each person clones the repository into their own directory, including on HPC. Use retrieval and qa-eval feature branches and merge via PR. Do not have two agents modify the same checkout. Both agents follow AGENTS.md. See docs/INTERFACE.md and docs/HANDOFF.md for the agreed contract and first tasks.
+Each person clones the repository into their own directory, including on HPC. Use retrieval and qa-eval feature branches and merge via PR. Do not have two agents modify the same checkout. Both agents follow AGENTS.md. The team handoff lists the completed baselines, cases awaiting review and each contributor’s next tasks. [Team handoff (中文)](docs/HANDOFF.md) · [Retrieval interface](docs/INTERFACE.md)
 
 The question split is at question level; the two splits share each domain's conversation history. It is not a new-conversation generalization test. Do not reshuffle after viewing outcomes.
 

@@ -1,4 +1,30 @@
-# 两人＋两个 agent 的交接
+# Project 12 团队交接
+
+## 2026-12-04 · BM25 和 Dense 开发集结果已齐
+
+A 的 Dense 检索交付在 `retrieval-dense` 的 `aa326d6`。B 已在 `qa-eval` 的 `f7b7237` 提交配对结果。两种方法使用同一批 90 道开发题、每题原排序前 10 条消息，以及同一套 Mac 上的 Qwen2.5-7B-Instruct BF16 问答和评判配置。两边均有 90 份回答和 90 份判分。复核和写报告现在就能开始，无需开点动实例。[A 的检索文件和运行凭证](https://github.com/RyanHINL/nlp-project/tree/aa326d6c9083a90e835c2baa948757fbc4384b6b/artifacts/dense-development) · [B 的评测命令和冻结配置](../evaluation/dense_handoff.md)
+
+**可直接写进报告的结果。** 按官方规则汇总，本地 judge 给 BM25 **30/90（33.33%）**，给 Dense **26/90（28.89%）**。按同一题配对，双方都对 15 题，仅 BM25 对 15 题，仅 Dense 对 11 题，双方都错 49 题。Finance 的判对数从 16/44 到 17/44，Technology 从 14/46 到 9/46。这些是开发集自动评分。两种方法判分不同的 26 题已有原文核对笔记，人工裁决仍待填写。[分题型结果与配对案例](../evaluation/dense_development.md) · [BM25 基线与失败分析](../evaluation/bm25_development.md)
+
+### 请两人一起确认的三题
+
+| 问题 UID | 可核对的证据 | 需要回答的问题 |
+|---|---|---|
+| `Finance/term_ambiguity/term_ambiguity_28` | 两种方法的第 2 条均为 `Finance/Msg_23218`，20:52 仍称变更在进行。只有 Dense 取得 22:07 的冻结决定 `Finance/Msg_23861`，排第 3。 | 较晚消息是否改变了同一项变更的状态？可作为 Dense 找到关键更新的例子。 |
+| `Technology/multi_hop/multi_hop_24` | BM25 第 7 条 `Technology/Msg_27529` 给出例外流程负责人和最后获批的 schema hash。Dense 前十条均未来自题目指定的项目阶段。 | 该消息是否同时支持所需的两项信息？可作为 BM25 保留项目上下文的例子。 |
+| `Finance/term_ambiguity/term_ambiguity_43` | Dense 第 1 条 `Finance/Msg_10725`、最终回答和参考答案均指出由 Finance Ops 决定，judge 却称答案漏掉该角色。 | 请比对完整答案中的其余要求，单列“同意判分／疑似误判／暂不能确定”及理由，保留自动评分原值。 |
+
+GitHub 上的结果报告足够核对以上摘要。需要完整上下文时，请向 B 取已校验的 `results/dense-real-development-001-review.zip`（保存在 B 的 Mac）。解压后，`paired/paired-review.jsonl` 有 90 题笔记；`dense/input.jsonl` 和 `bm25/input.jsonl` 可按 UID 查看双方实际收到的全部消息。压缩包 SHA256 见[结果报告末尾](../evaluation/dense_development.md#reproduce-and-inspect)。
+
+### 下一步分工
+
+- **A 写检索方法，双方选一项改动。** 可先讨论在问题明确点名频道时，用频道匹配调整候选排名，检验能否找回同频道的关键消息。配对报告还列出 BM25 与 Dense 的排名融合，可作互补性对照；融合本身不使用说话人或群组信息。选定方案后，A 交付同一批 90 UID 的 top-10 检索文件、方法名及校验值，B 沿用冻结配置进行配对评测。
+- **B 写结果与失败分析，双方补人工意见。** 另有一份独立的 4090 BM25 pilot（4/12）。有 8 道自动判错题待人审，可从 `Finance/knowledge_update/knowledge_update_10` 第 1 条 `Finance/Msg_3764` 的归档对象，以及 `Finance/user_implicit/user_implicit_8` 第 6 条 `Finance/Msg_12092` 的发言归属开始。按表内 UID 和 case hash 填写独立的 `review` 字段。4090 pilot 单列报告。[4090 逐题复核表](https://github.com/RyanHINL/nlp-project/blob/f5a6e432fb8360095e57a876e3220d084831bfd6/docs/ddy-pilot/review-worksheet.jsonl)
+- **正式评测前由 B 准备入口。** 现有入口覆盖 sample、pilot 和 development。按此前交接，下一步先用模拟记录离线验证正式入口的 UID 完整性、断点续跑、分组统计和参考答案隔离。337 道保留题仍未运行；双方选定方法并冻结正式配置后再安排。[团队原工作日志](https://github.com/RyanHINL/nlp-project/blob/f5a6e432fb8360095e57a876e3220d084831bfd6/docs/ddy-pilot/WORKLOG.md)
+
+---
+
+以下保留项目启动时的分工和通用交接约定。
 
 ## A：你／retrieval 分支
 已完成：官方 BM25、固定数据、输出格式。
