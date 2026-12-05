@@ -51,3 +51,9 @@ A 复查了两题的题干和原始消息。以下是供双方确认的证据意
 A 在 CPU 上完成同一批 337 道保留题的两组检索：原 BM25 和频道加权 BM25。每组 337 个唯一 UID，Finance 170、Technology 167，每题 10 条消息。已验证 14 个固定数据文件、题干和提问者身份、消息字段及排名。90 道开发题回归测试的检索内容与顺序一致。[方法、复现命令和运行凭证](https://github.com/RyanHINL/nlp-project/blob/46b6d840d04f4728874582295abb5dc430ed8c00/retrieval/FORMAL.md)
 
 两份 JSONL 保存在 A 的本地输出目录。B 可在自己机器用上面的 CPU 命令生成，并对照两组有序证据的 SHA-256。正式 QA 和 judge 仍待运行。B 请先完成正式入口的模拟验证，记录 337 UID 完整性、续跑、分组统计和参考答案隔离，再接入这两份输入。
+
+## 2026-12-05 · 正式输入接入评测入口通过
+
+B 已在 `qa-eval` 提交正式 runner、preflight、断点续跑和配对汇总。B 在 Mac 重建的两组有序证据与 A 的凭证一致。A 在独立快照使用同一提交的正式加载器打开两份本地原始 JSONL，核对了 14 个固定源文件及原始输入 SHA-256，两组各 337 道均通过。这个检查只读取检索输入。[正式评测入口、冻结配置与执行命令](https://github.com/RyanHINL/nlp-project/blob/a421afd/evaluation/formal.md)
+
+下一步由 B 在原 Mac 启动冻结的 Metal 服务，按正式说明对两组做 QA preflight 和生成，随后做 judge preflight、判分及配对汇总。请在 `qa-eval` 记录实际运行状态及报告位置。当前 GitHub 上还没有正式模型结果。A 当前环境为 x86_64，未连接到这套 Mac 服务。
