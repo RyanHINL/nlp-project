@@ -36,3 +36,11 @@ The table below is a retrieval-side index for that review. Entry and exit lists 
 | `Technology/abstention/abstention_18` | BM25 | Msg_23497, Msg_24213 | Msg_25032, Msg_22263 |
 | `Technology/knowledge_update/knowledge_update_34` | BM25 | Msg_9412, Msg_6227 | Msg_15235, Msg_2006 |
 | `Technology/user_implicit/user_implicit_24` | BM25 | Msg_23569 | Msg_20775 |
+
+## What changed in the seven paired answers
+
+Both Finance gains turned on how the answer expressed a date. On the scope-freeze question, both systems identified July 17, but only the weighted answer supplied the requested `YYYY-MM-DD` form. On the defect-loop question, both systems received a passage giving the full cutoff. The judge rejected “July 19” and accepted “2025-07-19” even though that question specified no format. On a third question, it accepted “June 28” without a year. These gains provide limited evidence that the weighted retriever found a previously missing date.
+
+Two losses illustrate different retrieval effects. On the Technology monitoring-matrix question, the original tenth passage listed all three classification labels. Channel weighting displaced it and retained its reply, which delegated classification to analytics. The weighted answer repeated the delegation and omitted the labels. On the Finance review-gate question, channel weighting actually added a message confirming June 28 and moved up two others supporting that date. The answer nevertheless gave July 18, a deadline for a different phase in the same channel. Channel membership alone did not distinguish the two phases.
+
+The three remaining losses qualify the interpretation of the automatic score. Both answers affirmed the sev1 fast-lane assumption subject to validation, yet only one was accepted. On onboarding traceability, the strongest passage ranked first in both lists, but the answers attached gate-level progress percentages to a specific control. On the abstention question, the weighted answer disputed leadership responsibility despite an explicit instruction to leadership. Two original messages outside both inputs assigned the decision to the PM role without naming an individual. Human review of these distinctions remains open. The published totals use the original automatic verdicts. [Seven paired answers and primary-message references](../evaluation/formal_cases.md)
