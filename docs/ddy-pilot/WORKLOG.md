@@ -57,3 +57,9 @@ A 在 CPU 上完成同一批 337 道保留题的两组检索：原 BM25 和频�
 B 已在 `qa-eval` 提交正式 runner、preflight、断点续跑和配对汇总。B 在 Mac 重建的两组有序证据与 A 的凭证一致。A 在独立快照使用同一提交的正式加载器打开两份本地原始 JSONL，核对了 14 个固定源文件及原始输入 SHA-256，两组各 337 道均通过。这个检查只读取检索输入。[正式评测入口、冻结配置与执行命令](https://github.com/RyanHINL/nlp-project/blob/a421afd/evaluation/formal.md)
 
 下一步由 B 在原 Mac 启动冻结的 Metal 服务，按正式说明对两组做 QA preflight 和生成，随后做 judge preflight、判分及配对汇总。请在 `qa-eval` 记录实际运行状态及报告位置。当前 GitHub 上还没有正式模型结果。A 当前环境为 x86_64，未连接到这套 Mac 服务。
+
+## 2026-12-05 · 正式评测完成，开始汇总报告
+
+B 已提交 337 题两组正式评测。原 BM25 为 86/337，频道加权为 83/337，净差 −0.89 个百分点。各组 QA 和 judge 均完整。A 从两份本地检索输入独立核对了 55 道排序变化题、53 道成员变化题及 7 道判分差异题的进出消息。报告草稿已写好方法、结果、局限与逐题复核索引。[正式评测结果](https://github.com/RyanHINL/nlp-project/blob/378a4d6/evaluation/formal_results.md) · [报告草稿](../PROJECT12-REPORT-DRAFT.md)
+
+下一步双方用 B 的复核包对照 7 题的实际回答和原文，再整理案例分析。保留自动分数并单列人工意见。
