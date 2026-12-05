@@ -1,5 +1,7 @@
 # 正式评测 · 原 BM25 与频道加权 BM25
 
+两组均已完成 337 题。逐题配对和运行核验见[正式评测结果](formal_results.md)。
+
 主对照是 `official_bm25_retrieval` 和 `channel_bm25`。两种方法各使用同一批 337 个 evaluation UID（Finance 170，Technology 167）；E5 Dense 有单独的 90 题开发集结果。正式集在问题层面留出，同一领域仍共享对话历史。
 
 ## 从检索交付开始
