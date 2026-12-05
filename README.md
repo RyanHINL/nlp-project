@@ -6,12 +6,13 @@ A two-person course project using GroupMemBench. Current scope: Finance and Tech
 - Official source pinned at `461f00c3e8a1a4a3a2ed5814b729014502c4702f`.
 - 60,000 messages and 427 questions audited; fixed domain/type-stratified split: 90 development / 337 evaluation.
 - All 90 development questions completed BM25 top-10 retrieval in the initial preparation. Two real retrieval records are included in examples/; they contain no QA results.
-- Local dense embeddings and QA/judge integration are not implemented yet. No model accuracy claims.
+- The frozen Mac judge scored original BM25 **30/90**, E5 Dense **26/90**, and channel-weighted BM25 **31/90** on the same development questions under the official scoring rule. Channel weighting changed 11 top-ten lists and gained one verdict. [BM25 baseline](evaluation/bm25_development.md) · [Dense results](evaluation/dense_development.md) · [Channel results and paired cases](evaluation/channel_bm25_development.md) · [Evaluation commands](evaluation/README.md)
+- On the 337 held-out questions, the same local judge scored original BM25 **86/337** and channel-weighted BM25 **83/337**. Both methods received independent QA and judging for every question. [Held-out results and paired counts](evaluation/formal_results.md)
 
 ## Layout and ownership
 ```text
 retrieval/   # Contributor A: BM25, dense retrieval, proposed improvement
-evaluation/ # Contributor B: QA, judge, metrics and failure analysis (pending)
+evaluation/ # Contributor B: QA, judge, metrics and failure analysis
 configs/     # Shared fixed split and upstream data hashes
 scripts/     # Dataset setup; future HPC launchers
 docs/       # Interface, handoff and experiment notes
@@ -34,7 +35,7 @@ python -m retrieval.bm25_retrieve --manifest configs/manifest.json --output runs
 The downloader needs `curl` and verifies the pinned SHA256 of every file. If you already have the official checkout, use `python -m scripts.fetch_data --source-dir /absolute/path/to/GroupMemBench`. Datasets live in ignored data/; they are not checked into this repository.
 
 ## Collaboration
-Each person clones the repository into their own directory, including on HPC. Use retrieval and qa-eval feature branches and merge via PR. Do not have two agents modify the same checkout. Both agents follow AGENTS.md. See docs/INTERFACE.md and docs/HANDOFF.md for the agreed contract and first tasks.
+Each person clones the repository into their own directory, including on HPC. Use retrieval and qa-eval feature branches and merge via PR. Do not have two agents modify the same checkout. Both agents follow AGENTS.md. The team handoff lists the completed baselines, cases awaiting review and each contributor’s next tasks. [Team handoff (中文)](docs/HANDOFF.md) · [Retrieval interface](docs/INTERFACE.md)
 
 The question split is at question level; the two splits share each domain's conversation history. It is not a new-conversation generalization test. Do not reshuffle after viewing outcomes.
 
