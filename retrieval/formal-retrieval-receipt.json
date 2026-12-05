@@ -1,0 +1,31 @@
+{
+  "split": "evaluation",
+  "manifest_sha256": "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1d72",
+  "data_sources_sha256": "c9a38a9e4fe3d5b49aeedbde4fbed75c86e1f571b19bfe4be7da1f9bbd2578c4",
+  "questions_per_domain": {
+    "Finance": 170,
+    "Technology": 167
+  },
+  "top_k": 10,
+  "inputs": [
+    {
+      "method": "official_bm25_retrieval",
+      "rows": 337,
+      "sha256": "52c151311ef8e997a9b7dd411e7e6e2ae05d5e398aaa02eaa4957870a03378ac",
+      "ordered_evidence_sha256": "9597c38b21644b91b95f594ed902d6ff05d0ff0822125c302f15394eb9d13c94"
+    },
+    {
+      "method": "channel_bm25",
+      "rows": 337,
+      "sha256": "4d4663901d32801fc801790042bce83816036f0e41e6f9b117d16ff8ff2e543e",
+      "ordered_evidence_sha256": "2bf56b5e33e64fffbd3a6102218b9e4e200406f8d0cc485fb63c75139bb85f22"
+    }
+  ],
+  "qa_status": "not_run",
+  "producer_commit": "a8a944c262f3945450bf9dd332dc03b3486d5298",
+  "python": "3.11.5",
+  "packages": {
+    "numpy": "1.26.4",
+    "rank-bm25": "0.2.2"
+  }
+}
