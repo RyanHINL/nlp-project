@@ -1,6 +1,6 @@
-# Development QA and evaluation
+# QA and evaluation
 
-Contributor B consumes one retrieval-v1 JSONL per method. Run commands from the team repository root. The fixed development manifest contains 90 questions. The question split shares conversation history within a domain. All scopes below select development UIDs only.
+Contributor B consumes one retrieval-v1 JSONL per method. Run commands from the team repository root. The fixed development manifest contains 90 questions. The question split shares conversation history within a domain. The sample, pilot and development commands below select development UIDs. The 337-question formal run has a separate entry point, independent per-method checkpoints and a paired offline report. [Formal evaluation and commands](formal.md)
 
 The development reports give the local judge scores, model usage, evidence review and artifact checksums. The paired analysis matches each Dense answer to the BM25 answer for the same question. [BM25 development results](bm25_development.md) · [Dense development results and paired analysis](dense_development.md) · [Dense input receipt and reproduction commands](dense_handoff.md) · [Channel-weighted BM25 results, controls and reproduction commands](channel_bm25_development.md)
 
