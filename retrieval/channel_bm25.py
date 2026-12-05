@@ -1,4 +1,4 @@
-"""Run the channel-aware BM25 candidate on the fixed development split."""
+"""Run the frozen channel-aware BM25 method on a fixed manifest split."""
 
 import argparse
 import json
@@ -64,9 +64,10 @@ def write_jsonl(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument("--split", choices=("development", "evaluation"), default="development")
     args = parser.parse_args()
     manifest = json.loads((ROOT / "configs/manifest.json").read_text(encoding="utf-8"))
-    wanted = set(manifest["development"])
+    wanted = set(manifest[args.split])
     rows = []
     traces = []
     for domain in DOMAINS:
@@ -85,7 +86,7 @@ def main():
                 "uid": query["uid"],
                 "domain": domain,
                 "qtype": question["qtype"],
-                "split": "development",
+                "split": args.split,
                 "method": "channel_bm25",
                 "question": query["question"],
                 "asking_user_id": question.get("asking_user_id"),
@@ -93,7 +94,7 @@ def main():
                 "retrieval_seconds": time.perf_counter() - start,
                 "qa_status": "not_run",
             })
-            if channel:
+            if channel and args.split == "development":
                 traces.append({
                     "uid": query["uid"],
                     "channel": channel,
@@ -103,10 +104,11 @@ def main():
                 })
 
     if len(rows) != len(wanted) or {row["uid"] for row in rows} != wanted:
-        raise ValueError("Retrieval output does not cover the development manifest")
+        raise ValueError(f"Retrieval output does not cover the {args.split} manifest")
     args.output_dir.mkdir(parents=True, exist_ok=False)
-    write_jsonl(args.output_dir / "channel_bm25_development.jsonl", rows)
-    write_jsonl(args.output_dir / "channel_traces.jsonl", traces)
+    write_jsonl(args.output_dir / f"channel_bm25_{args.split}.jsonl", rows)
+    if args.split == "development":
+        write_jsonl(args.output_dir / "channel_traces.jsonl", traces)
 
 
 if __name__ == "__main__":
