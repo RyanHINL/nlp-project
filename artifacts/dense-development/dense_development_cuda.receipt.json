@@ -1,0 +1,67 @@
+{
+  "method": "dense_e5_small_v2_cuda_fp32",
+  "split": "development",
+  "rows": 90,
+  "command": [
+    "python",
+    "-m",
+    "retrieval.dense_retrieve",
+    "--device",
+    "cuda",
+    "--model-dir",
+    "/home/user/project12-ddy-dense/cache/e5-small-v2",
+    "--manifest",
+    "configs/manifest.json",
+    "--cache",
+    "cache/dense-e5-cuda",
+    "--threads",
+    "4",
+    "--batch-size",
+    "64",
+    "--output",
+    "runs/dense_development_cuda.jsonl"
+  ],
+  "output_sha256": "1de5ac353b9be71082e3983870fb3ea3ead15aeade48e92889461912bd4a326e",
+  "manifest_sha256": "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1d72",
+  "data_sources_sha256": "c9a38a9e4fe3d5b49aeedbde4fbed75c86e1f571b19bfe4be7da1f9bbd2578c4",
+  "settings": {
+    "embedding_model": "intfloat/e5-small-v2",
+    "embedding_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+    "tokenizer_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+    "model_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+    "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "device": "cuda",
+    "runtime": {
+      "torch": "2.6.0+cu124",
+      "transformers": "4.51.3",
+      "cuda": "12.4",
+      "gpu": "NVIDIA GeForce RTX 4090"
+    },
+    "dimensions": 384,
+    "max_tokens": 512,
+    "top_k": 10,
+    "pooling": "masked_mean_l2",
+    "ranking": "cosine_desc_stable_source_order",
+    "query_prefix": "query: ",
+    "passage_prefix": "passage: ",
+    "batch_size": 64,
+    "threads": 4,
+    "numpy": "2.2.6",
+    "tokenizers": "0.21.4",
+    "platform": "Linux-5.15.0-186-generic-x86_64-with-glibc2.35"
+  },
+  "metrics": {
+    "Finance": {
+      "messages": 30000,
+      "queries": 44,
+      "cache_hit": false,
+      "index_seconds": 21.216
+    },
+    "Technology": {
+      "messages": 30000,
+      "queries": 46,
+      "cache_hit": false,
+      "index_seconds": 18.401
+    }
+  }
+}
