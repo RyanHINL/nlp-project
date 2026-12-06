@@ -63,3 +63,14 @@ B 已在 `qa-eval` 提交正式 runner、preflight、断点续跑和配对汇总
 B 已提交 337 题两组正式评测。原 BM25 为 86/337，频道加权为 83/337，净差 −0.89 个百分点。各组 QA 和 judge 均完整。A 从两份本地检索输入独立核对了 55 道排序变化题、53 道成员变化题及 7 道判分差异题的进出消息。报告草稿已写好方法、结果、局限与逐题复核索引。[正式评测结果](https://github.com/RyanHINL/nlp-project/blob/378a4d6/evaluation/formal_results.md) · [报告草稿](../PROJECT12-REPORT-DRAFT.md)
 
 下一步双方用 B 的复核包对照 7 题的实际回答和原文，再整理案例分析。保留自动分数并单列人工意见。
+
+## 2026-12-06 · A 对四个待裁决点的复核意见
+
+B 已在 PR #1 补齐七道判分变化题的原始回答和证据分析。A 对照了下面四题的题干、参考答案和固定语料，回答和判分措辞引用 B 已公开的案例摘要。这是供团队确认的复核意见，正式自动评分继续使用 86/337 与 83/337。[英文报告案例章节](https://github.com/RyanHINL/nlp-project/blob/7e2210a/docs/PROJECT12-REPORT-DRAFT.md#what-changed-in-the-seven-paired-answers) · [B 的七题记录](https://github.com/RyanHINL/nlp-project/blob/7e2210a/evaluation/formal_cases.md)
+
+- **日期省略年份。** Finance `multi_hop_11` 无格式要求，两组证据中的 `Msg_15264` 明示 2025-07-19，建议人工语义复核接受 July 19 和 2025-07-19。相同规则适用于无格式要求且语境能确定年份的 June 28（`multi_hop_38`）。`multi_hop_22` 明确要求 YYYY-MM-DD，加权版确实更符合输出要求。
+- **sev1 fast-lane。** Technology `user_implicit_24` 的 `Msg_5948` 表明提问者在 Infra 无异议的前提下继续，`Msg_3325` 也明确要求验证。按 B 转述，两份回答都肯定这是有条件的工作假设，建议同判。若有人将回答读成已经通过验证，则需要对照完整原话。
+- **审批进度。** Finance `term_ambiguity_9` 中，`Msg_19412` 直接说例外审批追踪仍不完整。84%、97%、99% 出自审批关口的整体进度语境（`Msg_19412`、`Msg_23352`、`Msg_24474`），不足以量化单个控制项。建议分别记录核心状态和百分比归属。97% 仍未完成，但给具体控制项赋值缺少证据。
+- **拒答范围。** Technology `abstention_18` 的 `Msg_22221` 和 `Msg_15187` 都把最终决定交给 PM 这个职位，姓名未知，两条也均在双方前十之外。建议把两份回答对个人身份的拒答，与加权版质疑领导层负责的附加说法分开审查。后者需和它实际收到的 `Msg_23497` 所述领导层需解决范围问题对照。
+
+四点可作为案例分析的限定条件。七题是按判分变化选出的，复核意见不用于重算总体分数。待团队在 PR 中确认。
