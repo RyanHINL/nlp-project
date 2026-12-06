@@ -67,4 +67,4 @@ qa 的最终标记行后仍有文字的共有 4 条，详见逐题账本。
 
 复核包内含正式检索输入、原始请求与回答、离线参考答案、两组完整账本、逐题配对、运行成本与 SHA256 清单。压缩包共 42 个成员，全部通过 CRC 校验，SHA256 清单覆盖其余 41 个成员。独立解包后离线重算，两套逐题账本和汇总、逐题配对及两份比较报告共 7 个文件均与包内文件逐字节一致。大体积文件保存在 Git 之外。
 
-7 道判分变化题现已逐题对照两组完整回答、judge 输出和原对话。人工意见仍待填写。[七题证据核验](formal_cases.md) · [英文报告案例分析](../docs/PROJECT12-REPORT-DRAFT.md#what-changed-in-the-seven-paired-answers)
+7 道判分变化题现已逐题对照两组完整回答、judge 输出和原对话。已记录第一位复核者对其中 4 题的意见（AABC）。第 3、4 题待队友独立阅读完整回答，另外 3 道判分变化题仅有证据核验。正式自动分数保持原值。[七题证据核验](formal_cases.md) · [英文报告案例分析](../docs/PROJECT12-REPORT-DRAFT.md#what-changed-in-the-seven-paired-answers)

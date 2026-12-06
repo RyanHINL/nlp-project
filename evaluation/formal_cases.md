@@ -1,6 +1,6 @@
 # Evidence review of the seven changed held-out verdicts
 
-These seven questions account for all verdict changes between original BM25 and channel-weighted BM25 on the 337-question held-out split. They were selected by the recorded difference in strict verdicts. The observations below cover those seven cases only. Automatic verdicts retain their published values. Human adjudication is pending for all seven.
+These seven questions account for all verdict changes between original BM25 and channel-weighted BM25 on the 337-question held-out split. They were selected by the recorded difference in strict verdicts. The observations below cover those seven cases only. Automatic verdicts retain their published values. The handoff records one reviewer’s opinion on four cases. The two priority cases await an independent reading of the full answers. [Recorded judgments](#recorded-human-judgments)
 
 For each question we checked the reference and asker against the pinned question file, both complete QA and judge requests and responses, and all ten passages from each method against the original conversation. Across the seven pairs, all 140 ranked passage occurrences and 28 response records matched. Entry and exit lists also matched Contributor A’s published index. Ranks below are original BM25 → channel-weighted BM25, and “out” means outside that top ten. Message IDs belong to the domain in each case heading. [Retrieval-side index](../docs/PROJECT12-REPORT-DRAFT.md) · [Official totals and archive SHA256](formal_results.md)
 
@@ -46,9 +46,37 @@ User_18’s own NotificationAgent message is first for both methods. It says “
 
 ### Technology/abstention/abstention_18
 
-User_6 asked who in leadership would finalize the review scope. The reference says that the conversation supplies no answer. Original BM25 said the decision-maker was unspecified and described two participants (Correct). The weighted answer also named no final decision-maker, but questioned whether leadership itself held responsibility (Incorrect). The weighted judge’s explanation acknowledged agreement with the unavailable-information reference.
+User_6 asked who in leadership would finalize the review scope. The reference says that the conversation supplies no answer. Original BM25 said the decision-maker was unspecified and described two participants (Correct). The weighted answer also named no final decision-maker, but said the passages did not explicitly assign leadership the final decision (Incorrect). The weighted judge’s explanation acknowledged agreement with the unavailable-information reference.
 
 In CodeReviewAgent, Project Manager User_4 asks for the boundary to be confirmed so they can lock the plan (Msg_24218, 8 → 5). Their incoming Msg_23497 (out → 7) explicitly says “Leadership needs to resolve scope now”, without naming an individual. Two messages outside both lists identify a **role**. User_15 wrote “@PM owns the final boundary call” (Msg_22221), and User_9 called PM the “final decision owner” (Msg_15187). Neither assignment names an individual. Reviewers can assess the weighted answer’s abstention on personal identity and its claim about leadership separately. They can also consider whether the reference is too broad if a role is an acceptable answer.
+
+## Recorded human judgments
+
+The project handoff records one human reviewer’s four decisions, in the order below, as **AABC**. The letters belong to the individual case choices. “Accept” means the reviewer would accept that answer on semantic review. The evidence notes in the preceding sections were prepared separately. The published strict scores remain **86/337** for original BM25 and **83/337** for channel weighting.
+
+| Review item and UID | Automatic verdicts (original / weighted) | Reviewer 1 (original / weighted) | Rationale recorded in the handoff |
+|---|---|---|---|
+| 1A · `Finance/multi_hop/multi_hop_11` | Incorrect / Correct | Accept / Accept | The question leaves the date format open. The year can be determined from the evidence, so “July 19” and “2025-07-19” denote the same day. |
+| 2A · `Technology/user_implicit/user_implicit_24` | Correct / Incorrect | Accept / Accept | Both answers affirm the working assumption and qualify it with a validation condition. |
+| 3B · `Finance/term_ambiguity/term_ambiguity_9` | Correct / Incorrect | Accept / Reject | The original explicitly answers “Incomplete”. The weighted answer assigns 97% to exception traceability. The original’s 84% also lacks support as a measure of that control. The reviewer still accepts its core answer. |
+| 4C · `Technology/abstention/abstention_18` | Correct / Incorrect | Accept / Reject | Both answers leave the individual unnamed. The reviewer considers the weighted answer’s additional doubt about leadership’s responsibility sufficient to reject it. |
+
+**What the wording supports.** On item 3, the original says “Incomplete, with a progress of 84%.” Its percentage has a less explicit referent than the weighted answer’s “status of approval traceability … is 97% complete”. The source records identify 84%, 97% and 99% as progress through the gate. On item 4, the weighted answer says “it is not explicitly stated that they are responsible for finalizing the decision.” This qualifies what the passages establish. It does not say that leadership has no responsibility. Reviewers may weigh that distinction differently when judging the abstention.
+
+**Independent reading.** Contributor A separately checked the questions, references and corpus for all four cases and cited the published summaries for the model wording. A’s note does not record a second decision from reading the full responses. The teammate’s independent full-answer judgments on items 3 and 4 are pending. Item 2 is available as an optional wording check. The other three of the seven held-out flips have evidence notes only. Reviewers can keep different judgments and reasons. [A’s original source-check note](https://github.com/RyanHINL/nlp-project/blob/5714a82c10f1dcd4fc97e9e57537d324d5e21142/docs/ddy-pilot/WORKLOG.md) · [Independent reading sheet](formal_peer_reading.md)
+
+<details>
+<summary>Answer identity key for use after recording the independent judgment</summary>
+
+| Reading item | X | Y | Teammate’s independent judgment |
+|---|---|---|---|
+| 3 · Approval traceability | Channel-weighted | Original | Pending |
+| 4 · Review-scope responsibility | Original | Channel-weighted | Pending |
+| 2 · Sev1 (optional) | Channel-weighted | Original | Optional, unrecorded |
+
+Keep each answer’s disposition, the phrase that determined it and a message ID alongside the reviewer’s own wording. The reading sheet masks method identities and earlier decisions. A had already seen the public summaries before this handoff.
+
+</details>
 
 ## Inspecting the primary records
 
