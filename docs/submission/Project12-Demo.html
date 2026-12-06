@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project 12 | Monitoring matrix evidence replay</title>
+<style>
+:root{color-scheme:light;--bg:#f2f6f7;--ink:#142c38;--muted:#46606e;--rule:#cad9df;--good:#116258;--bad:#8a382c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:38px 30px 24px}
+header{border-bottom:2px solid var(--ink);padding-bottom:19px}
+.eyebrow{font-weight:700;letter-spacing:.09em;font-size:.76rem;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(2rem,4.2vw,3.2rem);letter-spacing:-.035em;line-height:1.08;margin:0 0 14px}
+h2{font-size:1.14rem;margin:0 0 .45em}p{margin:.3em 0 .7em}
+.context{max-width:850px}.hint{color:var(--muted);margin:12px 0 0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:20px 0}
+article{background:#fff;border:1px solid var(--rule);padding:17px 20px;border-top:4px solid var(--good)}
+article.candidate{border-top-color:var(--bad)}
+.correct{color:var(--good);font-weight:700}.wrong{color:var(--bad);font-weight:700}
+blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--rule);background:var(--bg)}
+ul{margin:6px 0;padding-left:1.25rem}em{color:var(--muted)}
+.note{padding:12px 14px;border-left:4px solid #457484;background:#e4edef}
+details{margin-top:13px;border-top:1px solid var(--rule);padding-top:8px}summary{cursor:pointer;color:#15525c;font-weight:700}
+ol{padding-left:1.85rem;margin-bottom:0}code{font-size:.88em}
+footer{border-top:1px solid var(--rule);padding-top:10px;margin-top:18px;color:var(--muted);font-size:.88rem}
+a{color:#125862;text-underline-offset:.15em}
+@media(max-width:690px){main{padding:24px 16px}.compare{grid-template-columns:1fr;gap:12px}}
+@media print{main{padding:0}.compare{break-inside:avoid}body{background:#fff}details{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">AIAA 4051 · PROJECT 12 · OFFLINE REPLAY</p>
+<h1>The monitoring rule fell out of the top ten</h1>
+<p class="context"><strong>Question</strong> What approach is the team using to classify flows in the monitoring matrix after applying the gate used to classify flows when retries became unreliable in NotificationAgent?</p>
+<p class="hint">The question names <strong>NotificationAgent</strong>. The reranker boosts that channel, while the complete monitoring rule appears in <strong>MonitoringAgent</strong>.</p>
+</header>
+<div class="compare">
+<article aria-labelledby="baseline">
+<h2 id="baseline">Original BM25</h2>
+<p><strong>Rank 10 · MonitoringAgent · Msg_2006</strong></p>
+<blockquote>Require outcome and correlation ID stability first. Then classify each flow as instrumentation cleanup, true gap, or manual review.</blockquote>
+<p><span class="correct">Correct · automatic verdict</span><br> The answer gave the stability gate and all three labels.</p>
+<details><summary>Original top ten</summary><ol><li><code>Msg_6725</code> · NotificationAgent</li><li><code>Msg_2391</code> · MonitoringAgent</li><li><code>Msg_28517</code> · MonitoringAgent</li><li><code>Msg_1240</code> · EmergencyResponseAgent</li><li><code>Msg_1715</code> · MonitoringAgent</li><li><code>Msg_8660</code> · DevOpsAutomationAgent</li><li><code>Msg_6835</code> · StatusReportAgent</li><li><code>Msg_15235</code> · MeetingScheduleAgent</li><li><code>Msg_26031</code> · NotificationAgent</li><li><code>Msg_2006</code> · MonitoringAgent</li></ol></details>
+</article>
+<article class="candidate" aria-labelledby="reranked">
+<h2 id="reranked">Channel-weighted BM25</h2>
+<p><strong>Rank 3 · MonitoringAgent · Msg_2391</strong></p>
+<blockquote>The reply recommends checking correlation stability and letting analytics classify the rest after QA confirms blocker behavior.</blockquote>
+<p><span class="wrong">Incorrect · automatic verdict</span><br> The answer described the gate and handoff. It omitted all three labels.</p>
+<details><summary>Channel-weighted top ten</summary><ol><li><code>Msg_6725</code> · NotificationAgent</li><li><code>Msg_26031</code> · NotificationAgent</li><li><code>Msg_2391</code> · MonitoringAgent</li><li><code>Msg_28517</code> · MonitoringAgent</li><li><code>Msg_9412</code> · NotificationAgent</li><li><code>Msg_1240</code> · EmergencyResponseAgent</li><li><code>Msg_6227</code> · NotificationAgent</li><li><code>Msg_1715</code> · MonitoringAgent</li><li><code>Msg_8660</code> · DevOpsAutomationAgent</li><li><code>Msg_6835</code> · StatusReportAgent</li></ol></details>
+</article>
+</div>
+<aside class="note"><strong>Trace the parent and reply.</strong> The reply stayed in the top ten, moving from rank 2 to 3. Its parent, Msg_2006, fell out. Two NotificationAgent passages entered. Several ranks changed, so the pair shows a directly relevant passage being displaced without isolating its effect.</aside>
+<footer>Technology/knowledge_update/knowledge_update_34 · Passage and answer summaries are based on saved runs. No model service is required. <a href="https://github.com/RyanHINL/nlp-project/blob/da4b4d9/evaluation/formal_cases.md#technologyknowledge_updateknowledge_update_34">Case evidence</a></footer>
+</main>
+</body>
+</html>

@@ -2,6 +2,10 @@
 
 A two-person course project using GroupMemBench. Current scope: Finance and Technology, BM25 and local dense-retrieval baselines, followed by one focused metadata-aware retrieval change informed by development-set failures.
 
+## Submission
+
+[Final report, offline demo, and reproduction guide](docs/submission/README.md)
+
 ## Status
 - Official source pinned at `461f00c3e8a1a4a3a2ed5814b729014502c4702f`.
 - 60,000 messages and 427 questions audited; fixed domain/type-stratified split: 90 development / 337 evaluation.
