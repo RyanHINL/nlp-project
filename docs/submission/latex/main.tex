@@ -148,6 +148,13 @@ The limited number of changed verdicts constrains claims about effect size and g
 On 337 held-out questions the fixed channel boost did not improve overall QA accuracy. Case evidence suggests that selecting a channel is often too broad to separate phases or preserve reply context. A follow-up could retain a relevant parent when a reply is retrieved or test phase-aware ranks on a separately selected development set. These ideas follow from the observed failure modes.
 
 \paragraph{Artifacts} \href{https://github.com/RyanHINL/nlp-project}{Project code and results}. \href{https://github.com/RyanHINL/nlp-project/blob/da4b4d9/evaluation/formal_cases.md}{Seven paired cases}.
+\section*{Individual Contributions}
+\textbf{YU HIN LIANG} led retrieval implementation, including the BM25 and E5 baselines and the channel-aware reranker. He generated and verified the held-out retrieval inputs and led preparation of the report, poster, and demonstration.
+
+\textbf{Haoang GUO} led the QA and judging pipeline, ran the paired evaluations, and compiled the result summaries and failure analysis. He traced the seven changed held-out verdicts to the paired answers and source messages.
+
+Both members reviewed the experimental conclusions and representative cases.
+
 \bibliographystyle{plainnat}
 \bibliography{reference}
 \end{document}
