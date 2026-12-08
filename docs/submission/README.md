@@ -1,8 +1,19 @@
 # Project 12 submission
 
-- [Six-page report](Project12-Report.pdf) and [editable report source](REPORT.md).
+- [Report PDF](Project12-Report.pdf) and [editable LaTeX source](latex/main.tex).
 - [Monitoring-matrix replay](Project12-Demo.html). Open the HTML file locally and expand either evidence list to show the ten ranked messages. The page uses saved evidence and runs without a model server.
 - [Development baseline failure distribution](../../evaluation/bm25_development.md#evidence-review), [held-out results](../../evaluation/formal_results.md), and [seven paired cases](../../evaluation/formal_cases.md).
+
+## Build the report
+
+The report uses the course-provided `neurips_2026_for_aiaa4051.sty` with the template's `empty,final` options. Compile `main.tex` with Tectonic or upload the three files in `latex/` to Overleaf and select `main.tex` as the main document.
+
+```bash
+cd docs/submission/latex
+tectonic main.tex
+```
+
+The author block currently uses the team label. Edit the `\author` block with the official author details before submitting.
 
 ## Reproduce the retrieval
 
