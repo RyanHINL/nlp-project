@@ -1,6 +1,7 @@
 # Project 12 submission
 
 - [Report PDF](Project12-Report.pdf) and [editable LaTeX source](latex/main.tex).
+- [Print poster](Project12-Poster-A1.pdf), A1 portrait (594 × 841 mm). Confirm the intended print dimensions against any course announcement.
 - [Monitoring-matrix replay](Project12-Demo.html). Open the HTML file locally and expand either evidence list to show the ten ranked messages. The page uses saved evidence and runs without a model server.
 - [Development baseline failure distribution](../../evaluation/bm25_development.md#evidence-review), [held-out results](../../evaluation/formal_results.md), and [seven paired cases](../../evaluation/formal_cases.md).
 
@@ -45,4 +46,4 @@ For the [Dense baseline](../../retrieval/DENSE.md), use the published [developme
 3. Expand the weighted evidence list. The reply Msg_2391 is still there at rank 3, while its parent is outside the top ten. Explain why the recorded answer could repeat the analytics handoff and omit the labels.
 4. Close with the held-out result, 86/337 for BM25 and 83/337 for the weighted variant. The case illustrates a concrete evidence loss. Several ranks changed together, so this example cannot isolate the effect of the displaced message.
 
-The archive contains the report, demo, code, pinned manifests, and published result summaries. Benchmark data and model weights are fetched using the documented commands. The complete raw formal QA/judge review archive remains with the evaluation contributor as recorded in the results.
+The archive contains the report, poster, demo, code, pinned manifests, and published result summaries. Benchmark data and model weights are fetched using the documented commands. The complete raw formal QA/judge review archive remains with the evaluation contributor as recorded in the results.
