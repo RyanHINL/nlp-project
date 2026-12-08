@@ -13,7 +13,7 @@ cd docs/submission/latex
 tectonic main.tex
 ```
 
-The author block currently uses the team label. Edit the `\author` block with the official author details before submitting.
+The author block lists both team members. Add any additional author details required by the course in the `\author` block.
 
 ## Reproduce the retrieval
 
