@@ -16,7 +16,14 @@ from evaluation.development_audit import text_after_final_marker
 from vendor.GroupMemBench.task_synthesis.summarize_typed_eval import _scan
 
 
-METHODS = ("official_bm25_retrieval", "channel_bm25")
+METHODS = ("official_bm25_retrieval", "channel_bm25", *formal.DENSE_METHODS)
+# a421afd: restore the old wrapper identity only for the two published QA artifacts.
+# Inference, prompt, scoring and input fingerprints are still checked independently.
+ORIGINAL_FORMAL_SHA256 = "407c9b84c4d1c2ad0020a577cdfa55c6512e50fb29b6d88bb9d15716818ced88"
+ORIGINAL_QA_SHA256 = {
+    "official_bm25_retrieval": "9c9e965c84312098661294360354378a02e071d90108ae2e7ea8343ef37fa7b9",
+    "channel_bm25": "be9cbeb4a52e3e0aa7b284be22ddde77b8930aa0518330ad8e41d069428dc4a4",
+}
 STAGES = ("qa", "judge")
 MANIFEST_SHA = formal.MANIFEST_SHA256
 OPEN = {"pending", "in_flight"}
@@ -258,6 +265,26 @@ def cross_check(rows, method):
     return {t: result[method, t] for t in c.QTYPES}
 
 
+def expected_provenance(method, stage, settings, input_sha, qa_sha):
+    expected = formal.provenance(
+        stage, settings, input_sha, qa_sha if stage == "judge" else None, method=method
+    )
+    if method in ORIGINAL_QA_SHA256 and qa_sha == ORIGINAL_QA_SHA256[method]:
+        expected["formal_code_sha256"] = ORIGINAL_FORMAL_SHA256
+    return expected
+
+
+def verify_protocol(summary):
+    hashes = summary["fingerprints"]
+    require(hashes["config_sha256"] == formal.CONFIG_SHA256, "condition config fingerprint differs")
+    for stage in STAGES:
+        saved = summary["provenance"][stage]
+        expected = expected_provenance(
+            summary["method"], stage, saved["settings"], hashes["input_sha256"], hashes["qa_sha256"]
+        )
+        require(saved == expected, f"unverified {stage} condition provenance")
+
+
 def condition_report(
     input_path, qa_path, judge_path, config_path, method, manifest_path=c.MANIFEST, data_dir=c.DATA
 ):
@@ -276,9 +303,7 @@ def condition_report(
     q, qa_hash, qdup = scan(qa_path, sources, errors)
     j, judge_hash, jdup = scan(judge_path, sources, errors)
     info = {
-        s: formal.provenance(
-            s, local_model.settings_for(config, s), input_sha, qa_hash if s == "judge" else None
-        )
+        s: expected_provenance(method, s, local_model.settings_for(config, s), input_sha, qa_hash)
         for s in STAGES
     }
     response_ids = defaultdict(list)
@@ -477,13 +502,17 @@ def compare_reports(baseline_dir, candidate_dir, manifest_path=c.MANIFEST):
     uids = manifest_uids(manifest_path)
     a, left = read_condition(baseline_dir, uids)
     b, right = read_condition(candidate_dir, uids)
-    require(
-        (a["method"], b["method"]) == METHODS, "expected original BM25 baseline and channel BM25 candidate"
-    )
+    require(a["method"] == METHODS[0] and b["method"] in METHODS[1:],
+            "expected original BM25 baseline and channel BM25 or Dense candidate")
+    dense = b["method"] in formal.DENSE_METHODS
+    exempt = {"retrieval_sha256", "source_qa_sha256"}
+    if dense:
+        # Check each wrapper and retrieval receipt against its own pins before allowing differences.
+        verify_protocol(a)
+        verify_protocol(b)
+        exempt.update({"formal_code_sha256", "producer_receipt_sha256", "evidence_catalog_sha256",
+                       "producer_input_sha256"})
     for s in STAGES:
-        # Physical retrieval and QA artifacts differ by design. Everything else
-        # in model settings and request-generation provenance is fixed.
-        exempt = {"retrieval_sha256", "source_qa_sha256"}
         pa = {k: v for k, v in a["provenance"][s].items() if k not in exempt}
         pb = {k: v for k, v in b["provenance"][s].items() if k not in exempt}
         require(pa == pb, f"conditions use different frozen {s} configuration")
@@ -550,16 +579,27 @@ def compare_reports(baseline_dir, candidate_dir, manifest_path=c.MANIFEST):
         },
         "shared_response_ids_across_conditions": shared_ids,
     }
+    if dense:
+        for key, condition in (("baseline", a), ("candidate", b)):
+            qa = condition["provenance"]["qa"]
+            summary["conditions"][key]["retrieval_protocol"] = {
+                field: qa[field] for field in ("formal_code_sha256", "producer_receipt_sha256",
+                                                "evidence_catalog_sha256", "producer_input_sha256")
+                if field in qa
+            }
     return summary, rows
 
 
 def comparison_text(summary):
+    dense = summary["candidate_method"] in formal.DENSE_METHODS
+    candidate = summary["candidate_method"] if dense else "channel BM25"
+    label = "Dense" if dense else "Channel"
     lines = [
         "# Paired evaluation",
         "",
-        f"Status **{summary['status']}**. Each question pairs original BM25 with channel BM25 on its manifest UID.",
+        f"Status **{summary['status']}**. Each question pairs original BM25 with {candidate} on its manifest UID.",
         "",
-        "| Group | Planned | Both correct | BM25 only | Channel only | Both wrong | Unscored |",
+        f"| Group | Planned | Both correct | BM25 only | {label} only | Both wrong | Unscored |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     grouped = [("Overall", summary["overall"])]
@@ -583,6 +623,10 @@ def comparison_text(summary):
             "for technical status and recorded token usage.",
         ]
     )
+    if dense:
+        lines.extend(["", "The Dense supplement uses its own evidence receipt. The original and supplemental "
+                      "runner fingerprints are checked separately and listed in comparison.json. Both stages "
+                      "share the same model settings, prompts and inference code."])
     return "\n".join(lines) + "\n"
 
 
@@ -610,7 +654,7 @@ def main(argv=None):
     for key in ("input", "qa", "judge", "config"):
         one.add_argument("--" + key, type=Path, required=True)
     one.add_argument("--data-dir", type=Path, default=c.DATA)
-    pair = commands.add_parser("compare", help="compare original BM25 and channel BM25 condition reports")
+    pair = commands.add_parser("compare", help="compare original BM25 with channel BM25 or Dense")
     for key in ("baseline", "candidate"):
         pair.add_argument("--" + key, type=Path, required=True)
     for p in (one, pair):

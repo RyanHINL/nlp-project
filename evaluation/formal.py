@@ -19,6 +19,9 @@ MANIFEST_SHA256 = "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1
 DATA_SOURCES_SHA256 = "c9a38a9e4fe3d5b49aeedbde4fbed75c86e1f571b19bfe4be7da1f9bbd2578c4"
 CONFIG_SHA256 = "c6632cba8e71b76786dacef178befb45d878872e86440b508b36c21d3a0280a4"
 RECEIPT_SHA256 = "5eeb175d768f5e3f25b43b96e54842b252114b5c1e3bacc40d77e3d74507b0d6"
+DENSE_METHODS = ("dense_e5_small_v2_cuda_fp32", "dense_e5_small_v2_onnx")
+DENSE_RECEIPT = Path(__file__).with_name("dense_formal_receipt.json")
+DENSE_RECEIPT_SHA256 = "50e4ef41fb45c5e5ba7fb9656db911a74b8ee15a384aceeafa152f5c9b0e9f3b"
 EVIDENCE_SHA256 = {
     "official_bm25_retrieval": "9597c38b21644b91b95f594ed902d6ff05d0ff0822125c302f15394eb9d13c94",
     "channel_bm25": "2bf56b5e33e64fffbd3a6102218b9e4e200406f8d0cc485fb63c75139bb85f22",
@@ -47,14 +50,31 @@ def formal_uids():
     return ordered
 
 
+def dense_receipt(method):
+    """Only the backend and ordered evidence frozen in the published receipt are eligible."""
+    body = DENSE_RECEIPT.read_bytes()
+    require(hashlib.sha256(body).hexdigest() == DENSE_RECEIPT_SHA256, "Dense receipt fingerprint differs")
+    receipt = c.parse_json(body)
+    require(method in DENSE_METHODS and receipt["method"] == method and receipt["split"] == SCOPE
+            and receipt["manifest_sha256"] == MANIFEST_SHA256 and receipt["rows"] == 337
+            and receipt["top_k"] == c.TOP_K, "Dense receipt method, split or budget differs")
+    for name in ("input_sha256", "evidence_sha256"):
+        digest = receipt[name]
+        require(isinstance(digest, str) and len(digest) == 64 and set(digest) <= set("0123456789abcdef"),
+                f"invalid Dense receipt {name}")
+    return receipt
+
+
 def load_retrieval(path):
-    """Gold-free projection. Timing and BM25 score are outside A's ordered evidence digest."""
+    """Gold-free projection. Timing and retrieval scores are outside the ordered evidence digest."""
     ordered = formal_uids()
     records = runner.index_rows(c.read_jsonl(path))
     require(set(ordered) == records.keys(), "expected every and only the 337 formal evaluation UIDs")
     methods = {row["method"] for row in records.values()}
-    require(len(methods) == 1 and methods <= EVIDENCE_SHA256.keys(), "unexpected or mixed formal retrieval method")
+    require(len(methods) == 1 and methods <= EVIDENCE_SHA256.keys() | set(DENSE_METHODS),
+            "unexpected or mixed formal retrieval method")
     method, = methods
+    expected = dense_receipt(method)["evidence_sha256"] if method in DENSE_METHODS else EVIDENCE_SHA256[method]
     evidence, identities = {}, {}
     for uid in ordered:
         row = records[uid]
@@ -80,7 +100,7 @@ def load_retrieval(path):
             seen.add(hit["msg_node"])
             evidence[uid].append({k: hit[k] for k in c.PASSAGE_FIELDS if k != "score"})
     require(c.digest_json(identities) == IDENTITY_SHA256, "question/asker identity fingerprint differs")
-    require(c.digest_json(evidence) == EVIDENCE_SHA256[method], "ordered evidence differs from producer receipt")
+    require(c.digest_json(evidence) == expected, "ordered evidence differs from producer receipt")
     return [records[uid] for uid in ordered]
 
 
@@ -101,11 +121,17 @@ def load_gold(rows, data_dir):
     return result
 
 
-def provenance(stage, settings, input_hash, qa_hash=None):
+def provenance(stage, settings, input_hash, qa_hash=None, *, method="official_bm25_retrieval"):
     info = runner.provenance(stage, settings, input_hash, c.MANIFEST, qa_hash)
+    receipt_hash, catalog = RECEIPT_SHA256, EVIDENCE_SHA256
+    if method in DENSE_METHODS:
+        receipt = dense_receipt(method)
+        receipt_hash = DENSE_RECEIPT_SHA256
+        catalog = {method: receipt["evidence_sha256"]}
+        info["producer_input_sha256"] = receipt["input_sha256"]
     return dict(info, formal_code_sha256=c.sha256_file(Path(__file__)),
-                frozen_config_file_sha256=CONFIG_SHA256, producer_receipt_sha256=RECEIPT_SHA256,
-                evaluation_identity_sha256=IDENTITY_SHA256, evidence_catalog_sha256=c.digest_json(EVIDENCE_SHA256))
+                frozen_config_file_sha256=CONFIG_SHA256, producer_receipt_sha256=receipt_hash,
+                evaluation_identity_sha256=IDENTITY_SHA256, evidence_catalog_sha256=c.digest_json(catalog))
 
 
 def validate_qa(source, row, expected):
@@ -120,6 +146,7 @@ def plan(args):
     require(args.scope == SCOPE and args.stage in ("qa", "judge"), "formal scope or stage differs")
     require(bool(args.qa) == (args.stage == "judge"), "--qa is required only for judge")
     sources, input_hash = runner.read_stable(args.input, load_retrieval)
+    method = sources[0]["method"]
     config, config_hash = runner.read_stable(args.config, local_model.load_config)
     require(config_hash == CONFIG_SHA256, "use the original frozen model configuration")
     qa_hash = None
@@ -128,13 +155,13 @@ def plan(args):
         qa_rows, qa_hash = runner.read_stable(args.qa, c.read_jsonl)
         qa_by_uid = runner.index_rows(qa_rows)
         require(qa_by_uid.keys() == {s["uid"] for s in sources}, "formal QA UID set differs")
-        qa_info = provenance("qa", local_model.settings_for(config, "qa"), input_hash)
+        qa_info = provenance("qa", local_model.settings_for(config, "qa"), input_hash, method=method)
         for source in sources:
             validate_qa(source, qa_by_uid[source["uid"]], qa_info)
         gold = load_gold(sources, args.data_dir)
     stage = args.stage
     settings = local_model.settings_for(config, stage)
-    info = provenance(stage, settings, input_hash, qa_hash)
+    info = provenance(stage, settings, input_hash, qa_hash, method=method)
     planned = []
     for source in sources:
         uid = source["uid"]
