@@ -10,7 +10,7 @@ from reportlab.graphics.barcode import qrencoder
 
 HERE = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
-parser.add_argument("--output", type=Path, default=HERE.parent / "Project12-Poster-56x86cm.pdf")
+parser.add_argument("--output", type=Path, default=HERE.parent / "Group17-Project12-Poster.pdf")
 fonts = Path("/System/Library/Fonts/Supplemental")
 parser.add_argument("--regular", default=fonts / "Arial.ttf")
 parser.add_argument("--bold", default=fonts / "Arial Bold.ttf")
@@ -29,9 +29,9 @@ slate, white, gold = "#435D99", "#FFFFFF", "#FFCF72"
 blush, fog, dim = "#FBEAE5", "#D4E4EF", "#92B0C3"
 title = "Do Channel and Reply Cues Help Multi-Party Question Answering?"
 pdf = Canvas(str(args.output), pagesize=(W*S, H*S), pageCompression=1, invariant=1, initialFontName="R")
-pdf.setTitle(title)
+pdf.setTitle("Group 17 | Project 12 | " + title)
 pdf.setAuthor("YU HIN LIANG, Haoang GUO")
-pdf.setSubject("AIAA 4051 • Project 12 • GroupMemBench • December 2026")
+pdf.setSubject("AIAA 4051 • Group 17 • Project 12 • GroupMemBench • December 2026")
 pdf.setCreator("Project 12 / ReportLab")
 pdf.scale(S,S)
 
@@ -135,7 +135,7 @@ def speech(x, y, w, color, reverse=False):
 rect(0, 0, W, H, white)
 rect(0, 0, W, 174, ink)
 head(40, 30, "HKUST(GZ)     /     AIAA 4051     NATURAL LANGUAGE PROCESSING", 15, mint)
-text(1080, 30, "PROJECT 12     /     GROUPMEMBENCH", 15, "B", white, "right")
+text(1080, 30, "GROUP 17     /     PROJECT 12     /     GROUPMEMBENCH", 15, "B", white, "right")
 lines(38, 83, ["Do channel and reply cues help", "multi-party question answering?"],
       45, 47, 880, white, "D")
 head(40, 159, "YU HIN LIANG    ·    Haoang GUO", 17, mint)

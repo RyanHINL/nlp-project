@@ -1,8 +1,8 @@
-# Project 12 submission
+# Group 17 · Project 12 submission
 
-- [Six-page report](Project12-Report.pdf), [editable LaTeX source](latex/main.tex) and [Markdown version](REPORT.md).
-- [Print poster](Project12-Poster-56x86cm.pdf), 56 × 86 cm portrait, as required by the course printing notice. [Editable source](poster/build.py).
-- [Monitoring-matrix replay](Project12-Demo.html). Open the HTML file locally and expand either evidence list to show the ten ranked messages. The page uses saved evidence and runs without a model server.
+- [Six-page report](Group17-Project12-Report.pdf), [editable LaTeX source](latex/main.tex) and [Markdown version](Group17-Project12-Report.md).
+- [Print poster](Group17-Project12-Poster.pdf), 56 × 86 cm portrait, as required by the course printing notice. [Editable source](poster/build.py).
+- [Monitoring-matrix replay](Group17-Project12-Demo.html). Open the HTML file locally and expand either evidence list to show the ten ranked messages. The page uses saved evidence and runs without a model server.
 - [Development baseline failure distribution](../../evaluation/bm25_development.md#evidence-review), [held-out results](../../evaluation/formal_results.md), and [seven paired cases](../../evaluation/formal_cases.md).
 
 ## December 10 revision
@@ -18,13 +18,14 @@ The report uses the course-provided `neurips_2026_for_aiaa4051.sty` with the tem
 ```bash
 cd docs/submission/latex
 tectonic main.tex
+cp main.pdf ../Group17-Project12-Report.pdf
 ```
 
 The author block lists both team members. Add any additional author details required by the course in the `\author` block.
 
 ## Rebuild the print poster
 
-The diagram shows all ten ranks on each side of [the monitoring-matrix case](Project12-Demo.html). IDs are numeric suffixes of Technology messages. An endpoint below the dashed line means the message fell outside that method's ten, with no rank implied. The seven plus and minus symbols each denote one [paired verdict change](../../evaluation/formal_cases.md).
+The diagram shows all ten ranks on each side of [the monitoring-matrix case](Group17-Project12-Demo.html). IDs are numeric suffixes of Technology messages. An endpoint below the dashed line means the message fell outside that method's ten, with no rank implied. The seven plus and minus symbols each denote one [paired verdict change](../../evaluation/formal_cases.md).
 
 Use Python 3.12 and ReportLab 4.4.9 in a separate environment. The source uses Arial Regular, Arial Bold and Georgia Bold from macOS. Elsewhere supply the three TrueType files via `--regular`, `--bold` and `--display`, respectively. The script checks text widths. Confirm 560 × 860 mm portrait in the PDF properties and print at actual size.
 

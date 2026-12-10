@@ -1,6 +1,6 @@
 # Do Channel and Reply Cues Help Multi-Party Question Answering?
 
-YU HIN LIANG, Haoang GUO · AIAA 4051 Natural Language Processing · Project 12 · Fall 2026
+YU HIN LIANG, Haoang GUO · AIAA 4051 Natural Language Processing · Group 17 · Project 12 · Fall 2026
 
 ## Abstract
 
