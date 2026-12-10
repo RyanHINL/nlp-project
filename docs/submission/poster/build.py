@@ -14,18 +14,21 @@ parser.add_argument("--output", type=Path, default=HERE.parent / "Project12-Post
 fonts = Path("/System/Library/Fonts/Supplemental")
 parser.add_argument("--regular", default=fonts / "Arial.ttf")
 parser.add_argument("--bold", default=fonts / "Arial Bold.ttf")
+parser.add_argument("--display", default=fonts / "Georgia Bold.ttf")
 args = parser.parse_args()
+pdfmetrics.registerFont(TTFont("D", str(args.display)))
 for alias, file in (("R", args.regular), ("B", args.bold)):
     pdfmetrics.registerFont(TTFont(alias, str(file)))
 
 # Coordinates below are in half-millimetres from the top-left.
 W, H = 1120, 1720
 S = 0.5 * mm
-ink, muted, teal, coral = "#102F39", "#395966", "#006E63", "#AF422B"
-mint, pale, soft, line = "#70DFC2", "#E3F4EF", "#F2F6F7", "#B5CECE"
-slate, white = "#506783", "#FFFFFF"
+ink, muted, teal, coral = "#102942", "#40596C", "#006B61", "#B03824"
+mint, pale, soft, line = "#75E4CB", "#E0F4EF", "#F1F5F7", "#B8CAD1"
+slate, white, gold, salmon = "#435D99", "#FFFFFF", "#FFCF72", "#FF9379"
+blush, fog, dim = "#FBEAE5", "#D4E4EF", "#92B0C3"
 title = "Do Channel and Reply Cues Help Multi-Party Question Answering?"
-pdf = Canvas(str(args.output), pagesize=(W*S, H*S), pageCompression=1, invariant=1)
+pdf = Canvas(str(args.output), pagesize=(W*S, H*S), pageCompression=1, invariant=1, initialFontName="R")
 pdf.setTitle(title)
 pdf.setAuthor("YU HIN LIANG, Haoang GUO")
 pdf.setSubject("AIAA 4051 • Project 12 • GroupMemBench • December 2026")
@@ -67,12 +70,6 @@ def arrow(x,y,length,color):
     rule(x+length-9,y+7,x+length,y,color,2.5)
 
 
-def section(n,y,label):
-    text(46,y,n,18,"B",teal)
-    rule(79,y-14,79,y+2,teal,1.6)
-    text(94,y,label,18,"B",teal)
-
-
 def qr(x,y,side,url):
     code = qrencoder.QRCode(None,qrencoder.QRErrorCorrectLevel.M)
     code.addData(url)
@@ -86,103 +83,296 @@ def qr(x,y,side,url):
                 rect(x+(4+j)*cell,y+(4+i)*cell,cell+.012,cell+.012,"#031920")
     pdf.linkURL(url,(x,H-y-side,x+side,H-y),relative=1,thickness=0)
 
+def dot(x, y, r, color):
+    pdf.setFillColor(HexColor(color))
+    pdf.circle(x, H-y, r, stroke=0, fill=1)
 
-# Masthead
-rect(0,0,W,H,white)
-rect(0,0,W,218,ink)
-rect(0,0,W,9,mint)
-text(46,48,"AIAA 4051     /     NATURAL LANGUAGE PROCESSING",17,"B",mint)
-text(1074,48,"FINAL PROJECT 12     /     FALL 2026",17,"B",white,"right")
-lines(44,106,["Do channel and reply cues help","multi-party question answering?"],51,53,1030,white,"B")
-text(46,197,"YU HIN LIANG, Haoang GUO",21,"B",white)
-text(1074,197,"GroupMemBench    /    Finance + Technology    /    60,000 messages",18,"R","#D3E9EB","right")
 
-# Main comparison, bars all use the same zero origin.
-section("01",260,"HELD-OUT RESULTS     /     337 QUESTIONS")
-text(46,306,"BM25 scored highest on the held-out questions",36,"B",width=1030)
-text(46,341,"Each method supplied 10 messages. Qwen2.5-7B-Instruct answered and judged in separate calls.",20,"R",muted,width=1030)
-text(46,389,"RETRIEVER",16,"B",muted)
-text(712,389,"ACCURACY",16,"B",muted,"right")
-text(848,389,"CORRECT",16,"B",muted,"right")
-text(959,389,"GAINS",16,"B",teal,"right")
-text(1073,389,"LOSSES",16,"B",coral,"right")
-for pos in (0,10,20,30):
-    xx=292+pos*10
-    text(xx,389,str(pos)+"%",15,"R",muted,"center")
-    rule(xx,400,xx,552,"#DDE9E9",1)
-rule(46,401,1074,401)
-for i,(name,n,gain,loss,color) in enumerate([
-    ("Original BM25",86,"—","—",teal),("Channel BM25",83,"2","5",coral),("Dense E5*",68,"24","42",slate)
-]):
-    y=438+i*51
-    text(46,y,name,22,"B",ink,width=240)
-    rect(292,y-17,n*1000/337,18,color)
-    text(712,y,f"{100*n/337:.2f}%",24,"B",color,"right")
-    text(848,y,f"{n}/337",22,"R",ink,"right")
-    text(959,y,gain,22,"B",teal if i else muted,"right")
-    text(1073,y,loss,22,"B",coral if i else muted,"right")
-rule(46,557,1074,557)
-text(46,584,"Gains and losses count verdict changes relative to BM25.  * Dense E5 was evaluated after the main comparison.",17.7,"R",muted,width=1028)
-rect(46,607,1028,61,pale)
-text(64,645,"Channel weighting gained 1 answer on development. On the held-out set it changed 55 inputs and lost 3 overall.",17.8,"B",teal,width=990)
+def sweep(x1, y1, x2, y2, color, weight=1.5):
+    """Cubic rank trace with horizontal tangents at both endpoints."""
+    d = (x2 - x1) * .48
+    pdf.setStrokeColor(HexColor(color))
+    pdf.setLineWidth(weight)
+    pdf.bezier(x1, H-y1, x1+d, H-y1, x2-d, H-y2, x2, H-y2)
 
-# Mechanism and matched example.
-section("02",712,"CHANNEL WEIGHTING     /     WHY A RULE DISAPPEARED")
-text(46,759,"The reply stayed in the top ten. Its parent dropped out.",34,"B",width=1028)
-lines(46,798,["The question cited NotificationAgent as a precedent. The rule for classifying flows was in MonitoringAgent.",
-              "When a question identified one channel, we moved its messages up 10 places in BM25’s top 50 and kept 10."],19.2,26,1028,muted)
-rect(46,850,500,185,soft)
-rect(46,850,500,5,teal)
-rect(565,850,509,185,"#FCF2ED")
-rect(565,850,509,5,coral)
-text(65,888,"ORIGINAL BM25     /     CORRECT",17,"B",teal)
-text(584,888,"CHANNEL BM25     /     INCORRECT",17,"B",coral)
-text(65,925,"Parent at rank 10",27,"B")
-text(584,925,"Reply at rank 3",27,"B")
-lines(65,959,["Msg_2006 gave the stability check and all","three labels. QA named instrumentation","cleanup, true gap and manual review."],20,26,458)
-lines(584,959,["Msg_2391 described a handoff to analytics.","QA repeated the handoff and omitted all","three labels. Msg_2006 was missing."],20,26,468)
-text(46,1064,"Technology  /  knowledge_update_34     •     Several ranks changed, so we cannot isolate one message’s effect.",17.7,"R",muted,width=1028)
-rule(46,1086,1074,1086)
 
-# Development-only experiment.
-section("03",1126,"REPLY CONTEXT     /     90 DEVELOPMENT QUESTIONS ONLY")
-text(46,1170,"Adding parent posts traded six gains for six losses",35,"B",width=1028)
-lines(46,1206,["We kept the top three BM25 messages, inserted up to two missing direct parents, then filled the ten slots",
-              "in BM25 order. This changed 61 inputs. The other 29 received identical verdicts."],20,26,1028,muted)
-text(46,1280,"DEVELOPMENT SCORES",17,"B",teal)
-text(564,1280,"WHAT CHANGED WITH REPLY CONTEXT",17,"B",teal)
-rule(46,1293,500,1293)
-rule(564,1293,1074,1293)
-for i,(label,score) in enumerate([("Original BM25","30/90"),("Dense E5","26/90"),("Channel BM25","31/90"),("Reply-aware BM25","30/90")]):
-    y=1324+33*i
-    text(46,y,label,20,"B" if i==3 else "R")
-    text(500,y,score,20,"B",ink,"right")
-for i,(label,a,b,change,col) in enumerate([
-    ("Multi-hop","4/19","6/19","+2",teal),("User-implicit","3/9","4/9","+1",teal),
-    ("Abstention","11/12","8/12","−3",coral),("Other three types","12/50","12/50","0",muted)
-]):
-    y=1324+33*i
-    text(564,y,label,20)
-    text(830,y,a,20,"R",ink,"right")
-    arrow(851,y-7,31,muted)
-    text(965,y,b,20,"B",ink,"right")
-    text(1074,y,change,21,"B",col,"right")
+def head(x, y, label, size=15, color=teal):
+    text(x, y, label, size, "B", color)
 
-# The audit uses baseline misses only. Keep the denominator explicit.
-rect(0,1457,1120,156,ink)
-text(46,1493,"FAILURE ANALYSIS     /     60 BM25 DEVELOPMENT ERRORS",17,"B",mint)
-text(46,1539,"38",38,"B",white)
-text(112,1538,"had evidence outside the top ten",19.5,"B",white,width=326)
-arrow(443,1529,34,mint)
-text(497,1539,"19",38,"B",white)
-text(554,1538,"inputs changed",19.5,"B",white)
-arrow(729,1529,34,mint)
-text(785,1539,"0",38,"B",white)
-text(820,1538,"new correct answers",19.5,"B",white)
-lines(46,1570,["Only 1 of the 38 questions had a top-three reply pointing to a missing post identified in our review.",
-              "That reply ranked third. The first two replies had already filled both available slots."],18.3,25,1028,"#E1F2F0")
-text(46,1651,"Data and scoring     /     GroupMemBench  •  Local judge with official scoring rules",17.8,"B",ink,width=904)
-text(46,1683,"Question-level split over shared chats     /     github.com/RyanHINL/nlp-project",17.8,"R",muted,width=907)
-qr(992,1615,84,"https://github.com/RyanHINL/nlp-project/blob/70046a1/evaluation/supplement.md")
+
+def heading(n, y, label, dark=False):
+    fg, accent = (white, mint) if dark else (ink, teal)
+    text(40, y-1, n, 23, "B", accent)
+    rule(83, y-21, 83, y+2, accent, 2)
+    text(99, y, label, 27, "D", fg, width=986)
+
+
+def plus_minus(x, y, positive):
+    c = teal if positive else coral
+    dot(x, y, 13, c)
+    rule(x-7, y, x+7, y, white, 2.7)
+    if positive:
+        rule(x, y-7, x, y+7, white, 2.7)
+
+
+def speech(x, y, w, color, reverse=False):
+    """Discussion thread symbol used in the masthead."""
+    pdf.setFillColor(HexColor(color))
+    pdf.roundRect(x, H-y-34, w, 34, 9, stroke=0, fill=1)
+    a = x+w-15 if reverse else x+15
+    d = -10 if reverse else 10
+    p = pdf.beginPath()
+    p.moveTo(a, H-y-32)
+    p.lineTo(a, H-y-42)
+    p.lineTo(a+d, H-y-32)
+    p.close()
+    pdf.drawPath(p, fill=1, stroke=0)
+    for i, f in enumerate([1, .65]):
+        rule(x+12, y+12+9*i, x+12+(w-24)*f, y+12+9*i, ink, 3)
+
+
+# The masthead uses a thread diagram rather than a stock illustration.
+rect(0, 0, W, H, white)
+rect(0, 0, W, 174, ink)
+head(40, 30, "HKUST(GZ)     /     AIAA 4051     NATURAL LANGUAGE PROCESSING", 15, mint)
+text(1080, 30, "PROJECT 12     /     GROUPMEMBENCH", 15, "B", white, "right")
+lines(38, 83, ["Do channel and reply cues help", "multi-party question answering?"],
+      45, 47, 880, white, "D")
+head(40, 159, "YU HIN LIANG    ·    Haoang GUO", 17, mint)
+rule(927, 69, 927, 126, dim, 2.5)
+rule(927, 126, 1005, 126, dim, 2.5)
+rule(927, 69, 945, 69, dim, 2.5)
+dot(927, 69, 5, mint)
+dot(927, 126, 5, gold)
+speech(942, 52, 98, mint)
+speech(980, 106, 97, gold, True)
+
+# Retrieval is the only moving part. Reference answers enter only at judging.
+heading("01", 215, "Four ways to choose ten messages")
+text(1080, 214, "90 development   /   337 held out", 17, "B", teal, "right")
+text(40, 243, "We used 60,000 Finance and Technology messages. Development and held-out questions share the same conversations.",
+     17.2, "R", muted, width=1040)
+x0, x1 = 211, 703
+for i, (name, desc, fg, fill) in enumerate([
+        ("BM25", "Rank messages by lexical match.", ink, soft),
+        ("Channel", "Unique channel hint? Lift its hits 10 ranks in the top 50.", teal, pale),
+        ("Dense E5", "Rank by cosine similarity with e5-small-v2.", slate, "#EBEFF9"),
+        ("Reply", "Insert up to 2 parents of BM25’s top 3. Dev only.", coral, blush)]):
+    y = 277 + 33*i
+    rect(x0, y-15, x1-x0, 30, fill)
+    rect(x0, y-15, 4, 30, fg)
+    head(x0+13, y+5, name, 16, fg)
+    text(x0+106, y+5, desc, 15.4, "R", ink, width=x1-x0-110)
+    sweep(157, 326, 202, y, "#7097A2", 1.9)
+    dot(202, y, 3, teal)
+    sweep(x1+9, y, 754, 326, "#7097A2", 1.9)
+    dot(x1+9, y, 3, teal)
+head(40, 294, "QUERY", 14.5)
+head(40, 325, "Question", 20, ink)
+text(40, 349, "+ asker ID", 18, "R", muted)
+dot(157, 326, 4, teal)
+arrow(753, 326, 25, teal)
+rect(789, 266, 123, 119, soft)
+rect(949, 266, 131, 119, ink)
+arrow(916, 326, 28, teal)
+for x, title_, desc, label, c1, c2 in [
+        (850.5, "QA", ["Top 10 posts", "+ query"], "Answer", ink, teal),
+        (1014.5, "JUDGE", ["Answer, gold", "+ question"], "Verdict", white, mint)]:
+    text(x, 290, title_, 16, "B", c2, "center")
+    for j, s in enumerate(desc):
+        text(x, 317+j*19, s, 16, "R", c1, "center")
+    rule(x-46, 347, x+46, 347, "#8AABB7", .9)
+    text(x, 373, label, 17.5, "B", c1, "center")
+text(40, 418, "We ran Qwen2.5-7B-Instruct locally in separate QA and judge calls. Only an exact “correct” after normalization earned credit.",
+     16.7, "R", muted, width=1040)
+rule(40, 434, 1080, 434, ink, 1.7)
+
+# Each colored symbol below is a single paired verdict change, not a rescaled bar.
+heading("02", 474, "Channel weighting cost three answers on the held-out set")
+head(40, 508, "CORRECT ANSWERS BY QUESTION TYPE", 15.5)
+text(584, 508, "337 questions", 15.5, "B", muted, "right")
+rect(40, 521, 544, 29, ink)
+text(50, 541, "Question type", 15.5, "B", white)
+columns = [260, 358, 467, 567]
+for x, label in zip(columns, ["N", "BM25", "Channel", "Dense E5"]):
+    text(x, 541, label, 15.5, "B", white, "right")
+groups = [
+    ("Multi-hop", 70, 19, 20, 15), ("Knowledge update", 53, 11, 10, 6),
+    ("Temporal", 65, 9, 9, 7), ("User-implicit", 34, 17, 16, 12),
+    ("Term ambiguity", 70, 2, 1, 1), ("Abstention", 45, 28, 27, 27)]
+totals = [sum(g[k] for g in groups) for k in range(1, 5)]
+assert totals == [337, 86, 83, 68]
+for i, (name, n, a, b, d) in enumerate(groups):
+    y = 571+26*i
+    if i % 2 == 0:
+        rect(40, y-19.5, 544, 26, soft)
+    text(50, y, name, 16.4, "R", ink)
+    for j, (x, value) in enumerate(zip(columns, (n, a, b, d))):
+        if j >= 1:
+            # A common 0–100% scale in each cell. The number is a count.
+            rect(x-79, y-11, 64*value/n, 9, ("", "#A3BCC9", "#72C8B2", "#ABBAE2")[j])
+        text(x, y, str(value), 16.4, "B" if j else "R", ink if j else muted, "right")
+rect(40, 707, 544, 31, pale)
+head(50, 729, "Overall", 18, ink)
+for x, n in zip(columns, totals):
+    text(x, 729, str(n), 20, "B", ink, "right")
+text(50, 762, "% judged correct", 16.5, "B", ink)
+for x, value in zip(columns[1:], totals[1:]):
+    text(x, 762, f"{value/337:.2%}", 18.8, "B", ink, "right")
+rule(40, 773, 584, 773)
+text(40, 796, "Bars show the share correct. Dense E5 was a follow-up.", 15.8, "R", muted, width=544)
+
+rule(607, 495, 607, 795, line)
+head(630, 508, "CHANNEL VS. BM25    /    PAIRED VERDICTS", 15.5)
+rect(630, 521, 450, 108, "#F4F7F8")
+for i in range(2):
+    plus_minus(659+32*i, 556, True)
+for i in range(5):
+    plus_minus(745+32*i, 556, False)
+text(675, 604, "2 gains", 20, "B", teal, "center")
+text(809, 604, "5 losses", 20, "B", coral, "center")
+rule(905, 539, 905, 610, line, 1.5)
+text(992, 574, "−3", 50, "B", coral, "center")
+text(992, 607, "−0.89 pp", 19, "B", coral, "center")
+head(630, 660, "330 verdicts stayed the same", 20, ink)
+text(630, 684, "Both methods got 81 right and 249 wrong.", 17.8, "R", muted)
+rule(630, 700, 1080, 700)
+lines(630, 725, ["Channel changed 55 inputs. In 53, new posts entered.",
+                 "In 2, only the order changed. Both gains involved dates.",
+                 "Finance broke even. Technology lost three answers."],
+      17.1, 23.5, 450, ink)
+text(630, 797, "Dense E5 gained 24 and lost 42 against BM25.", 16, "B", slate, width=450)
+
+# Two complete, ordered Technology contexts. Cross the cutoff only for posts
+# entering/leaving the ten. An outside endpoint has no invented numeric rank.
+rect(0, 818, W, 458, ink)
+heading("03", 860, "The reply stayed in the top ten. Its parent dropped out.", True)
+lines(40, 892, ["How should the team classify flows in the monitoring matrix? The question named NotificationAgent as a precedent.",
+                "That name triggered the boost, but the full rule appeared in MonitoringAgent."], 17.8, 23, 1040, fog)
+left = [6725, 2391, 28517, 1240, 1715, 8660, 6835, 15235, 26031, 2006]
+right = [6725, 26031, 2391, 28517, 9412, 1240, 6227, 1715, 8660, 6835]
+assert len(set(left) & set(right)) == 8
+xl, xr = 194, 411
+xmid = (xl+xr)/2
+def row(i):
+    return 969 + 22.5*i
+
+
+def post_color(post):
+    if post == 2391:
+        return gold
+    if post == 2006:
+        return salmon
+    if post not in left:
+        return mint
+    return fog
+
+
+head(40, 949, "BM25", 15.3, white)
+text(xmid, 949, "MESSAGE ID", 13.6, "B", dim, "center")
+text(535, 949, "CHANNEL", 15.3, "B", white, "right")
+for idx, order, pos, align in [(0, left, xl, "right"), (1, right, xr, "left")]:
+    for i, post in enumerate(order):
+        y = row(i)
+        color = post_color(post)
+        if post in (2391, 2006) or post not in left:
+            rect(pos-110 if not idx else pos+6, y-10, 104, 20, "#244159")
+        text(70 if not idx else 535, y+5.2, f"{i+1:02}", 14.4, "B", dim, "right")
+        text(pos-12 if not idx else pos+12, y+5.4,
+             str(post) if post in left else f"+ {post}",
+             16, "B" if color != fog else "R", color, align)
+        dot(pos, y, 4.2 if color != fog else 3, color if color != fog else dim)
+
+# Thin curves trace the retained posts. Bright curves identify the two
+# members of the thread. Split off the other departures and arrivals.
+outside = 1214
+for post in left:
+    if post in (2391, 2006):
+        continue
+    y0 = row(left.index(post))
+    if post in right:
+        sweep(xl, y0, xr, row(right.index(post)), "#799AAF", 1.7)
+    else:
+        sweep(xl, y0, 317, outside, "#799AAF", 1.7)
+        dot(317, outside, 3, dim)
+for post, x in [(9412, 227), (6227, 250)]:
+    sweep(x, outside, xr, row(right.index(post)), mint, 2)
+    dot(x, outside, 3.4, mint)
+sweep(xl, row(1), xr, row(2), gold, 4.2)
+sweep(xl, row(9), xr, outside, salmon, 4.2)
+dot(xr, outside, 4.8, salmon)
+pdf.setDash(6, 4)
+rule(40, 1190, 535, 1190, "#B9D1DB", 1.3)
+pdf.setDash()
+head(40, 1220, "OUTSIDE TOP 10", 14, fog)
+head(425, 1220, "2006", 16, salmon)
+head(40, 1255, "Reply   2", 18, gold)
+arrow(126, 1249, 29, gold)
+head(164, 1255, "3", 18, gold)
+head(226, 1255, "Parent   10", 18, salmon)
+arrow(330, 1249, 29, salmon)
+head(370, 1255, "OUT", 18, salmon)
+
+rule(557, 937, 557, 1253, "#527288", 1.2)
+# Read the parent and reply vertically in chronological order.
+rule(589, 949, 589, 1043, dim, 2.3)
+dot(589, 947, 7, salmon)
+dot(589, 1037, 7, gold)
+head(610, 953, "PARENT    /    Msg_2006    ·    User_1    ·    21 JUL", 15.5, salmon)
+lines(610, 978, ["First check that outcomes and correlation IDs are",
+                 "stable. Then label each flow as instrumentation",
+                 "cleanup, a true gap or a case for manual review."],
+      16.9, 21, 470, white)
+head(610, 1043, "DIRECT REPLY    /    Msg_2391    ·    User_18    ·    22 JUL", 15.3, gold)
+lines(610, 1068, ["“… then let analytics classify the rest after QA",
+                  "confirms the blocker behavior.”"],
+      16.9, 21, 470, white)
+rule(583, 1106, 1080, 1106, "#527288")
+head(583, 1134, "BM25    /    CORRECT", 15.5, mint)
+text(583, 1158, "The answer gave the stability test and all three labels.", 17.1, "R", white, width=497)
+head(583, 1187, "CHANNEL    /    INCORRECT", 15.5, salmon)
+lines(583, 1211, ["The answer echoed the handoff to analytics and",
+                  "left out all three labels."], 17.1, 21, 497, white)
+text(583, 1254, "Technology   /   knowledge_update_34   /   held out", 14.6, "B", fog)
+
+# The development-only experiment and the overlapping failure labels
+# have different denominators. Keep the audit on its own side of the page.
+text(40, 1300, "Eight posts stayed, two entered and two left. Several ranks changed, so we cannot isolate the effect of removing the parent.", 16.1, "R", muted)
+heading("04", 1341, "Why did adding parent posts break even on development?")
+head(40, 1376, "60 BM25 ERRORS    /    SELECTED AUDIT LABELS", 15.5)
+head(585, 1376, "90 DEVELOPMENT QUESTIONS    /    CORRECT ANSWERS", 15.5)
+rule(560, 1361, 560, 1616, line)
+for i, (label, n) in enumerate([
+        ("Evidence outside the top ten", 38), ("Time, update or reply links", 17),
+        ("QA missed an available detail", 15), ("Ambiguous references or rules", 14),
+        ("Wrong speaker, group or task", 11), ("Possible judge error", 6)]):
+    y = 1406+27*i
+    text(40, y, label, 16.9, "B" if not i else "R", ink, width=265)
+    rect(307, y-12, 190, 12, "#E5EEF1")
+    rect(307, y-12, 190*n/60, 12, teal if not i else "#638599")
+    text(534, y, str(n), 17.5, "B", teal if not i else ink, "right")
+lines(40, 1575, ["The AI-assisted review allowed multiple labels per error.",
+                 "GroupMemBench provides no gold evidence IDs."],
+      16.4, 22, 496, muted)
+for i, (name, n) in enumerate([("BM25", 30), ("Channel", 31), ("Dense E5", 26), ("Reply", 30)]):
+    x = 585+125*i
+    rect(x, 1389, 120, 61, pale if i == 3 else soft)
+    text(x+60, 1410, name, 15.5, "B", teal if i == 3 else muted, "center")
+    text(x+60, 1438, str(n)+"/90", 22, "B", ink, "center")
+lines(585, 1478, ["Reply changed 61 inputs. Six gains offset six losses.",
+                  "It gained two multi-hop and one user-implicit answer",
+                  "but lost three correct abstentions."], 16.8, 21.5, 495, ink)
+rule(585, 1537, 1080, 1537)
+head(585, 1565, "Missing evidence   /   19 inputs changed, 0 gains", 18, teal)
+lines(585, 1589, ["Only 1 of 38 cases had a top-three link to a cited post.",
+                  "The first two hits filled both slots before that link."],
+      16.4, 21.5, 495, ink)
+
+# Short take-home conclusion, plus a link to the paired evidence.
+rect(0, 1627, W, 93, ink)
+head(40, 1661, "TAKEAWAY", 15.6, mint)
+text(155, 1662, "A channel name can point to the wrong thread. A reply can omit the rule.", 20.3, "B", white, width=824)
+text(40, 1696, "GroupMemBench   /   Local judge with official scoring rules     •     github.com/RyanHINL/nlp-project", 16.1, "R", fog, width=924)
+qr(1005, 1636, 69, "https://github.com/RyanHINL/nlp-project/blob/70046a1/evaluation/supplement.md")
 pdf.showPage()
 pdf.save()
