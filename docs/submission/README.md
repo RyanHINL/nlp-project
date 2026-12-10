@@ -1,9 +1,15 @@
 # Project 12 submission
 
-- [Report PDF](Project12-Report.pdf) and [editable LaTeX source](latex/main.tex).
-- [Print poster](Project12-Poster-56x86cm.pdf), 56 × 86 cm portrait, as required by the course printing notice.
+- [Six-page report](Project12-Report.pdf), [editable LaTeX source](latex/main.tex) and [Markdown version](REPORT.md).
+- [Print poster](Project12-Poster-56x86cm.pdf), 56 × 86 cm portrait, as required by the course printing notice. [Editable source](poster/build.py).
 - [Monitoring-matrix replay](Project12-Demo.html). Open the HTML file locally and expand either evidence list to show the ten ranked messages. The page uses saved evidence and runs without a model server.
 - [Development baseline failure distribution](../../evaluation/bm25_development.md#evidence-review), [held-out results](../../evaluation/formal_results.md), and [seven paired cases](../../evaluation/formal_cases.md).
+
+## December 10 revision
+
+The [supplement](../../evaluation/supplement.md) adds E5 on 337 held-out questions and an exploratory reply-aware run on the 90 development questions. The two original methods and their recorded results remain unchanged. The monitoring-matrix demo still covers the original paired case.
+
+The [audit table](evidence-audit.csv) contains the 60 original BM25 development misses. Labels are provisional and overlap. Each method records whether the actual QA request changed and whether the judge credited the new answer. For the 38 cases flagged for missing evidence, the table lists the outside posts cited in the prior review. The overlap flag checks whether at least one cited post appeared in that method's top ten for that UID. Blank overlap fields mean this check did not apply. The direct-link count covers the first three original BM25 messages before the two-parent limit. These are selected case checks, with no benchmark recall estimate.
 
 ## Build the report
 
@@ -15,6 +21,16 @@ tectonic main.tex
 ```
 
 The author block lists both team members. Add any additional author details required by the course in the `\author` block.
+
+## Rebuild the print poster
+
+Use Python 3.12 and ReportLab 4.4.9 in a separate environment. The source defaults to the macOS Arial fonts. Elsewhere supply the regular and bold TrueType files via `--regular` and `--bold`. The script checks text widths. Confirm 560 × 860 mm portrait in the PDF properties and print at actual size.
+
+```bash
+python3 -m venv cache/venv-poster
+cache/venv-poster/bin/python -m pip install reportlab==4.4.9
+cache/venv-poster/bin/python docs/submission/poster/build.py
+```
 
 ## Reproduce the retrieval
 
@@ -37,7 +53,7 @@ python -m retrieval.check_evaluation_inputs --bm25 "$OUT/bm25_evaluation.jsonl" 
 
 For an existing pinned dataset, give its root to `scripts.fetch_data --source-dir`. The clean-directory check used the existing CPU environment and a fresh copy of all 14 pinned source files. Both methods reproduced 337 rows and matched the [published ordered-evidence digests](../../retrieval/formal-retrieval-receipt.json). Both also passed the formal evaluation loader. Regenerated files record fresh timings, so compare the evidence digests.
 
-For the [Dense baseline](../../retrieval/DENSE.md), use the published [development input and receipt](../../artifacts/dense-development/README.md) or regenerate with the documented model. To recreate model answers and judgments, use the recorded [Mac deployment and formal commands](../../evaluation/formal.md) on the matching model host. The clean-directory check covers CPU retrieval and input validation. The saved model-run summaries report the original results.
+For the [supplemental runs and pairwise checks](../../evaluation/supplement_run.md), use the frozen Mac configuration and original files described there. For the [Dense baseline](../../retrieval/DENSE.md), use the published [development input and receipt](../../artifacts/dense-development/README.md) or regenerate with the documented model. To recreate model answers and judgments, use the recorded [Mac deployment and formal commands](../../evaluation/formal.md) on the matching model host. The clean-directory check covers CPU retrieval and input validation. The saved model-run summaries report the original results.
 
 ## One-minute demo
 
@@ -46,7 +62,7 @@ For the [Dense baseline](../../retrieval/DENSE.md), use the published [developme
 3. Expand the weighted evidence list. The reply Msg_2391 is still there at rank 3, while its parent is outside the top ten. Explain why the recorded answer could repeat the analytics handoff and omit the labels.
 4. Close with the held-out result, 86/337 for BM25 and 83/337 for the weighted variant. The case illustrates a concrete evidence loss. Several ranks changed together, so this example cannot isolate the effect of the displaced message.
 
-The Canvas submission ZIP includes the report, poster, demo, code, all 14 pinned GroupMemBench source data files, and the two formal retrieval inputs with their receipt. The Git checkout uses the documented command to obtain the data. The training and inference weights are available through their documented model releases. The complete raw formal QA/judge review archive remains with the evaluation contributor as recorded in the results.
+When assembling the final Canvas ZIP, replace both PDFs and their sources together. Include the demo, code, result records, all 14 pinned GroupMemBench data files and the two primary formal retrieval inputs with their receipt. Include the supplemental retrieval inputs or their pinned reproduction instructions. The report-and-poster archive alone is not the Canvas submission. The Git checkout uses the documented command to obtain the data. The training and inference weights are available through their documented model releases. The complete raw formal QA/judge review archive remains with the evaluation contributor as recorded in the results.
 
 ## Canvas handoff
 
