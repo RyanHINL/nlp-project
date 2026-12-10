@@ -1,0 +1,61 @@
+uid,bm25_review_labels,cited_outside_top10,direct_links_in_top3,dense_input_changed,dense_correct,dense_cited_overlap,channel_input_changed,channel_correct,channel_cited_overlap,reply_input_changed,reply_correct,reply_cited_overlap
+Finance/knowledge_update/knowledge_update_14,missing_retrieval_evidence,Finance/Msg_2649,0,1,1,1,0,0,0,0,0,0
+Finance/knowledge_update/knowledge_update_18,missing_retrieval_evidence,Finance/Msg_5277,0,1,0,0,0,0,0,1,0,0
+Finance/knowledge_update/knowledge_update_30,sufficient_evidence_qa_error,,,1,0,,0,0,,1,0,
+Finance/multi_hop/multi_hop_17,missing_retrieval_evidence,Finance/Msg_19653,0,1,0,0,0,0,0,1,0,0
+Finance/multi_hop/multi_hop_25,sufficient_evidence_qa_error,,,1,1,,0,0,,1,1,
+Finance/multi_hop/multi_hop_29,sufficient_evidence_qa_error,,,1,1,,0,0,,1,1,
+Finance/multi_hop/multi_hop_31,reference_ambiguity,,,1,0,,0,0,,1,0,
+Finance/multi_hop/multi_hop_39,sufficient_evidence_qa_error,,,1,0,,0,0,,1,0,
+Finance/multi_hop/multi_hop_40,missing_retrieval_evidence | reference_ambiguity,Finance/Msg_27514 | Finance/Msg_8878,0,1,0,0,0,0,0,0,0,0
+Finance/multi_hop/multi_hop_46,missing_retrieval_evidence,Finance/Msg_19347 | Finance/Msg_19372,0,1,0,0,0,0,0,1,0,0
+Finance/multi_hop/multi_hop_9,missing_retrieval_evidence,Finance/Msg_3121 | Finance/Msg_6685 | Finance/Msg_6888,0,1,1,1,0,0,0,1,0,0
+Finance/temporal/temporal_11,missing_retrieval_evidence | time_update_reply,Finance/Msg_8800,1,1,0,0,0,0,0,1,0,0
+Finance/temporal/temporal_19,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,1,0,
+Finance/temporal/temporal_32,missing_retrieval_evidence,Finance/Msg_22075,0,1,0,1,0,0,0,1,0,0
+Finance/temporal/temporal_39,missing_retrieval_evidence,Finance/Msg_15408 | Finance/Msg_16048,0,1,0,0,0,0,0,1,0,0
+Finance/temporal/temporal_43,missing_retrieval_evidence | attribution,Finance/Msg_5957,0,1,0,0,0,0,0,1,0,0
+Finance/temporal/temporal_45,missing_retrieval_evidence,Finance/Msg_1755,0,1,0,0,0,0,0,1,0,0
+Finance/temporal/temporal_5,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,1,0,
+Finance/term_ambiguity/term_ambiguity_10,missing_retrieval_evidence | attribution | reference_ambiguity,Finance/Msg_12065 | Finance/Msg_3113,0,1,0,0,0,0,0,1,0,0
+Finance/term_ambiguity/term_ambiguity_16,missing_retrieval_evidence | reference_ambiguity,Finance/Msg_14693 | Finance/Msg_29846,0,1,0,0,0,0,0,0,0,0
+Finance/term_ambiguity/term_ambiguity_27,missing_retrieval_evidence | reference_ambiguity,Finance/Msg_27792 | Finance/Msg_28184 | Finance/Msg_28392,0,1,0,1,0,0,0,0,0,0
+Finance/term_ambiguity/term_ambiguity_28,missing_retrieval_evidence | time_update_reply,Finance/Msg_23861,0,1,1,1,0,0,0,1,0,0
+Finance/term_ambiguity/term_ambiguity_29,missing_retrieval_evidence | attribution,Finance/Msg_18798,0,1,1,0,1,1,0,1,0,0
+Finance/term_ambiguity/term_ambiguity_41,missing_retrieval_evidence | reference_ambiguity | time_update_reply,Finance/Msg_14216 | Finance/Msg_17659 | Finance/Msg_21702,0,1,0,0,0,0,0,0,0,0
+Finance/term_ambiguity/term_ambiguity_42,missing_retrieval_evidence | reference_ambiguity,Finance/Msg_12065 | Finance/Msg_3113,0,1,0,0,0,0,0,1,0,0
+Finance/term_ambiguity/term_ambiguity_43,missing_retrieval_evidence | attribution,Finance/Msg_7889,0,1,0,0,0,0,0,0,0,0
+Finance/user_implicit/user_implicit_8,sufficient_evidence_qa_error | attribution | reference_ambiguity,,,1,1,,0,0,,0,0,
+Finance/user_implicit/user_implicit_9,missing_retrieval_evidence | attribution,Finance/Msg_2380,0,1,1,1,1,0,0,1,0,0
+Technology/abstention/abstention_36,judge_suspect,,,1,1,,0,0,,1,1,
+Technology/knowledge_update/knowledge_update_10,missing_retrieval_evidence,Technology/Msg_4334,0,1,0,0,0,0,0,0,0,0
+Technology/knowledge_update/knowledge_update_13,judge_suspect,,,1,0,,0,0,,1,1,
+Technology/knowledge_update/knowledge_update_15,missing_retrieval_evidence,Technology/Msg_3765,0,1,0,0,0,0,0,0,0,0
+Technology/knowledge_update/knowledge_update_24,missing_retrieval_evidence,Technology/Msg_4210 | Technology/Msg_4797,0,1,1,1,0,0,0,0,0,0
+Technology/multi_hop/multi_hop_13,missing_retrieval_evidence | time_update_reply,Technology/Msg_1586,0,1,0,0,0,0,0,0,0,0
+Technology/multi_hop/multi_hop_14,missing_retrieval_evidence | reference_ambiguity,Technology/Msg_5035 | Technology/Msg_5856,0,1,0,0,0,0,0,0,0,0
+Technology/multi_hop/multi_hop_17,reference_ambiguity | judge_suspect | time_update_reply,,,1,0,,0,0,,1,0,
+Technology/multi_hop/multi_hop_29,missing_retrieval_evidence,Technology/Msg_5831,0,1,0,0,0,0,0,0,0,0
+Technology/multi_hop/multi_hop_34,missing_retrieval_evidence,Technology/Msg_4556,0,1,0,0,0,0,0,0,0,0
+Technology/multi_hop/multi_hop_38,judge_suspect | judge_reasoning_unreliable,,,1,0,,0,0,,1,0,
+Technology/multi_hop/multi_hop_5,missing_retrieval_evidence,Technology/Msg_27644,0,1,0,0,0,0,0,0,0,0
+Technology/temporal/temporal_1,reference_ambiguity | time_update_reply | judge_reasoning_unreliable,,,1,0,,0,0,,1,1,
+Technology/temporal/temporal_11,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,0,0,
+Technology/temporal/temporal_14,reference_ambiguity | time_update_reply,,,1,0,,0,0,,1,0,
+Technology/temporal/temporal_16,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,1,0,
+Technology/temporal/temporal_19,missing_retrieval_evidence | reference_ambiguity | time_update_reply,Technology/Msg_9711,0,1,0,0,0,0,0,1,0,0
+Technology/temporal/temporal_20,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,1,0,
+Technology/temporal/temporal_7,sufficient_evidence_qa_error | time_update_reply,,,1,0,,0,0,,1,0,
+Technology/term_ambiguity/term_ambiguity_14,missing_retrieval_evidence | judge_reasoning_unreliable,Technology/Msg_14294,0,1,0,0,0,0,0,0,0,0
+Technology/term_ambiguity/term_ambiguity_15,missing_retrieval_evidence,Technology/Msg_22160,0,1,0,0,1,0,0,0,0,0
+Technology/term_ambiguity/term_ambiguity_16,sufficient_evidence_qa_error | time_update_reply | judge_suspect,,,1,0,,0,0,,0,0,
+Technology/term_ambiguity/term_ambiguity_2,sufficient_evidence_qa_error | time_update_reply | judge_suspect,,,1,0,,0,0,,1,0,
+Technology/term_ambiguity/term_ambiguity_22,missing_retrieval_evidence,Technology/Msg_13912,0,1,0,0,1,0,0,0,0,0
+Technology/term_ambiguity/term_ambiguity_37,missing_retrieval_evidence | attribution,Technology/Msg_19492,0,1,0,0,0,0,0,1,0,0
+Technology/term_ambiguity/term_ambiguity_39,missing_retrieval_evidence | attribution,Technology/Msg_7058,0,1,0,0,0,0,0,1,0,0
+Technology/term_ambiguity/term_ambiguity_41,missing_retrieval_evidence | reference_ambiguity | time_update_reply,Technology/Msg_22388 | Technology/Msg_22398,0,1,1,1,1,0,0,0,0,0
+Technology/term_ambiguity/term_ambiguity_5,missing_retrieval_evidence | attribution | judge_reasoning_unreliable,Technology/Msg_14460,0,1,0,0,0,0,0,1,0,0
+Technology/user_implicit/user_implicit_21,sufficient_evidence_qa_error | technical_error,,,1,0,,0,0,,1,1,
+Technology/user_implicit/user_implicit_25,missing_retrieval_evidence | judge_reasoning_unreliable,Technology/Msg_24664 | Technology/Msg_27584,0,1,0,0,0,0,0,0,0,0
+Technology/user_implicit/user_implicit_26,sufficient_evidence_qa_error | attribution,,,1,0,,1,0,,0,0,
+Technology/user_implicit/user_implicit_8,missing_retrieval_evidence | attribution,Technology/Msg_5288,0,1,0,1,1,0,0,1,0,0

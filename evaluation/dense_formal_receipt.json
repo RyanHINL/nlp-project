@@ -1,0 +1,46 @@
+{
+  "method": "dense_e5_small_v2_onnx",
+  "split": "evaluation",
+  "rows": 337,
+  "top_k": 10,
+  "manifest_sha256": "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1d72",
+  "data_sources_sha256": "c9a38a9e4fe3d5b49aeedbde4fbed75c86e1f571b19bfe4be7da1f9bbd2578c4",
+  "input_sha256": "bec9ff67cf6aed636247162356114b556334a81cb691d36136fa5d25203d622e",
+  "evidence_sha256": "c1ac2212adace83d0b7f8a9a1904be0310bf1f6969573029e14c3664bafe3b42",
+  "input_receipt_sha256": "ea5cc94505a6449124ac1ad41b3713286932c12641d8ac92d6cb47ebee389947",
+  "producer_code_sha256": "df23683204524ebcea0548ed33bf06b44416c005c8117b98dbb909a45c6a7bbe",
+  "source_passages_checked": 3370,
+  "settings": {
+    "embedding_model": "intfloat/e5-small-v2",
+    "embedding_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+    "tokenizer_revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+    "model_sha256": "4b8205be2a3c5fc53c6534d76a2012064f7309c162b806f2889c6ec8ec4fdcba",
+    "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "device": "cpu",
+    "runtime": {
+      "onnxruntime": "1.21.1"
+    },
+    "dimensions": 384,
+    "max_tokens": 512,
+    "top_k": 10,
+    "pooling": "masked_mean_l2",
+    "ranking": "cosine_desc_stable_source_order",
+    "query_prefix": "query: ",
+    "passage_prefix": "passage: ",
+    "batch_size": 64,
+    "threads": 4,
+    "numpy": "1.26.4",
+    "tokenizers": "0.22.2",
+    "platform": "macOS-26.6.2-arm64-arm-64bit"
+  },
+  "development_parity": {
+    "rows": 90,
+    "matching_ranked_passages": 900,
+    "identical_qa_prompts": 90,
+    "cuda_input_sha256": "1de5ac353b9be71082e3983870fb3ea3ead15aeade48e92889461912bd4a326e",
+    "onnx_input_sha256": "7513de7550e9d6af53ea99032bfed82f6230b5955ce6e80e710933cee2a2c6c7",
+    "cuda_evidence_sha256": "142f7e90b847d1363bcfbe7b76fb54164b3fba8423142302a89ed7b410369a58",
+    "onnx_evidence_sha256": "142f7e90b847d1363bcfbe7b76fb54164b3fba8423142302a89ed7b410369a58",
+    "max_abs_same_rank_score_difference": 2.980232238769531e-07
+  }
+}

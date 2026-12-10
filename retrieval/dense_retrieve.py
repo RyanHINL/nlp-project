@@ -1,4 +1,4 @@
-"""E5 baseline for the fixed GroupMemBench development split."""
+"""E5 baseline for the fixed GroupMemBench development or evaluation split."""
 from __future__ import annotations
 
 import argparse
@@ -25,6 +25,7 @@ METHODS = {"cpu": "dense_e5_small_v2_onnx", "cuda": "dense_e5_small_v2_cuda_fp32
 DIMENSIONS = 384
 MAX_TOKENS = 512
 TOP_K = 10
+MANIFEST_SHA256 = "8bbae5e00e98e6f8972e8ac6b1a1c23d03d9219ca72e0f62c459208e4daf1d72"
 
 
 def sha256(path: Path) -> str:
@@ -150,18 +151,24 @@ def index(encoder: Encoder, domain: str, records: list[dict], cache: Path,
     return values, False
 
 
+def split_uids(path: Path, split: str) -> list[str]:
+    # Pin membership and order in both splits, including swaps that preserve their sizes.
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256:
+        raise ValueError("Expected the frozen 90-development / 337-evaluation manifest")
+    return json.loads(raw)[split]
+
+
 def run(args: argparse.Namespace) -> None:
     receipt = args.output.with_suffix(".receipt.json")
     if args.output.exists() or receipt.exists():
         raise FileExistsError("Choose a new output path")
-    manifest = json.loads(args.manifest.read_bytes())
-    uids = manifest["development"]
+    split = getattr(args, "split", "development")
+    uids = split_uids(args.manifest, split)
     wanted = set(uids)
-    if len(uids) != len(wanted) or wanted & set(manifest["evaluation"]):
-        raise ValueError("Invalid development manifest")
     cases = {q["uid"]: q for domain in DOMAINS for q in questions(domain) if q["uid"] in wanted}
     if set(cases) != wanted:
-        raise ValueError("Development manifest differs from the source questions")
+        raise ValueError(f"{split} manifest differs from the source questions")
     args.cache.mkdir(parents=True, exist_ok=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     encoder = Encoder(args.model_dir, args.batch_size, args.threads, args.device)
@@ -209,7 +216,7 @@ def run(args: argparse.Namespace) -> None:
                                  speaker=msg["author"], score=float(scores[idx]),
                                  formatted_passage=UP["format_retrieved_message"](msg)))
             retrieved_by_uid[uid] = dict(
-                uid=uid, domain=domain, qtype=q["qtype"], split="development", method=method,
+                uid=uid, domain=domain, qtype=q["qtype"], split=split, method=method,
                 question=q["question"], asking_user_id=q.get("asking_user_id"), retrieved=hits,
                 retrieval_seconds=time.perf_counter()-start, qa_status="not_run",
             )
@@ -217,9 +224,9 @@ def run(args: argparse.Namespace) -> None:
         for uid in uids:
             output.write(json.dumps(retrieved_by_uid[uid], ensure_ascii=False, allow_nan=False) + "\n")
     with receipt.open("x", encoding="utf-8") as output:
-        json.dump(dict(method=method, split="development", rows=len(uids),
+        json.dump(dict(method=method, split=split, rows=len(uids),
                        command=["python", "-m", "retrieval.dense_retrieve", *sys.argv[1:]],
-                       output_sha256=sha256(args.output), manifest_sha256=sha256(args.manifest),
+                       output_sha256=sha256(args.output), manifest_sha256=MANIFEST_SHA256,
                        data_sources_sha256=sha256(sources), settings=settings, metrics=metrics),
                   output, indent=2)
         output.write("\n")
@@ -230,6 +237,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, default=ROOT / "configs/manifest.json")
+    parser.add_argument("--split", choices=("development", "evaluation"), default="development")
     parser.add_argument("--cache", type=Path, default=Path("cache/dense-e5"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--batch-size", type=int, default=32)
